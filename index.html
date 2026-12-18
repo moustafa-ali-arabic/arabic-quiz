@@ -16,6 +16,12 @@
 </head>
 <body>
 <div class="glow"></div>
+
+<button class="mute" id="btn-mute" aria-label="كتم الموسيقى" aria-pressed="false">
+  <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+
 <main id="app">
 
   <!-- شاشة البداية -->
@@ -35,8 +41,16 @@
       <p class="host">الأستاذ مصطفى علي علي</p>
       <p class="tagline">معلم اللغة العربية للمرحلتين الإعدادية والثانوية</p>
     </div>
+
+    <div class="stats" id="start-stats">
+      <div class="stat"><span class="stat-v" id="st-total">٠</span><span class="stat-l">إجمالي النقاط</span></div>
+      <div class="stat"><span class="stat-v" id="st-best">٠</span><span class="stat-l">أعلى نتيجة</span></div>
+      <div class="stat"><span class="stat-v" id="st-rounds">٠</span><span class="stat-l">الجولات</span></div>
+    </div>
+
     <div class="actions">
       <button class="btn btn-gold btn-lg" id="btn-start">ابدأ</button>
+      <button class="btn btn-ghost" id="btn-ach-start">إنجازاتي</button>
       <p class="hint">١٠ أسئلة في الجولة، والنقاط تزيد مع كل سؤال</p>
     </div>
   </section>
@@ -123,18 +137,59 @@
       <h2 id="result-title">فوز</h2>
       <p class="result-sub" id="result-sub"></p>
       <div class="score-box">
-        <span class="score-label">مجموع النقاط</span>
+        <span class="score-label">نقاط الجولة</span>
         <span class="score-value" id="result-score">٠</span>
       </div>
       <div class="result-stats" id="result-stats"></div>
+      <div class="total-box">
+        <div class="tb-item"><span class="tb-v" id="rs-total">٠</span><span class="tb-l">إجمالي نقاطك</span></div>
+        <div class="tb-sep"></div>
+        <div class="tb-item"><span class="tb-v" id="rs-best">٠</span><span class="tb-l">أعلى نتيجة</span></div>
+      </div>
       <div class="actions">
         <button class="btn btn-gold btn-lg" id="btn-again">العب تاني</button>
+        <button class="btn btn-ghost" id="btn-ach-result">إنجازاتي</button>
         <button class="btn btn-ghost" id="btn-home">الرئيسية</button>
       </div>
     </div>
   </section>
 
+  <!-- إنجازاتي -->
+  <section class="screen" id="screen-ach">
+    <header class="topbar">
+      <button class="btn-back" data-back="home" aria-label="رجوع">رجوع</button>
+      <span class="topbar-title">إنجازاتي</span>
+      <span class="spacer"></span>
+    </header>
+    <div class="ach-summary">
+      <div class="tb-item"><span class="tb-v" id="ach-total">٠</span><span class="tb-l">إجمالي النقاط</span></div>
+      <div class="tb-sep"></div>
+      <div class="tb-item"><span class="tb-v" id="ach-best">٠</span><span class="tb-l">أعلى نتيجة</span></div>
+      <div class="tb-sep"></div>
+      <div class="tb-item"><span class="tb-v" id="ach-rounds">٠</span><span class="tb-l">الجولات</span></div>
+    </div>
+    <p class="ach-count" id="ach-count"></p>
+    <div class="badges" id="badges"></div>
+  </section>
+
 </main>
+
+<!-- إشعار الوصول لنقط معينة -->
+<div class="modal" id="milestone" hidden>
+  <div class="modal-card">
+    <div class="modal-icon" id="ms-icon">★</div>
+    <h3 id="ms-title">مبروك يا بطل</h3>
+    <p id="ms-text"></p>
+    <label class="ms-label" for="ms-name">اكتب اسمك عشان المستر يعرفه</label>
+    <input id="ms-name" class="ms-input" type="text" inputmode="text" placeholder="اسم الطالب" autocomplete="name">
+    <p class="ms-error" id="ms-error" hidden>اكتب اسمك الأول</p>
+    <button class="btn btn-gold" id="ms-send">ابعت للمستر</button>
+    <button class="btn btn-ghost" id="ms-close">بعدين</button>
+  </div>
+</div>
+
+<audio id="bg-music" src="assets/music/theme.mp3" loop preload="auto"></audio>
+
 <script src="q-nahw.js"></script>
 <script src="q-balagha.js"></script>
 <script src="q-adab.js"></script>

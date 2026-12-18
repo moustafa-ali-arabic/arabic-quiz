@@ -4,11 +4,63 @@
   var LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000];
   var ROUND=10;
   var LETTERS=["أ","ب","ج","د"];
+  var STORE_KEY="tahadi_ar_v2";
+  var TEACHER_WA="201141020060";
+  var MILESTONES=[5000,10000,20000];
 
   function ar(n){ return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}); }
   function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;} return a; }
   function $(id){ return document.getElementById(id); }
 
+  // ---------- التخزين ----------
+  var DEFAULT_ST={total:0, best:0, rounds:0, wins:0, name:"", muted:false, shown:[]};
+  function loadST(){
+    try{
+      var raw=localStorage.getItem(STORE_KEY);
+      if(!raw){ return JSON.parse(JSON.stringify(DEFAULT_ST)); }
+      var o=JSON.parse(raw), st=JSON.parse(JSON.stringify(DEFAULT_ST));
+      for(var k in st){ if(o[k]!==undefined){ st[k]=o[k]; } }
+      if(!(st.shown instanceof Array)){ st.shown=[]; }
+      return st;
+    }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_ST)); }
+  }
+  function saveST(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(ST)); }catch(e){} }
+  var ST=loadST();
+
+  // ---------- الموسيقى ----------
+  var music=$("bg-music");
+  var musicStarted=false;
+  function targetVol(){ return isGame() ? 0.10 : 0.30; }
+  function isGame(){ return $("screen-game").classList.contains("is-active"); }
+  function playMusic(){
+    if(!music || ST.muted){ return; }
+    music.volume=targetVol();
+    var p=music.play();
+    if(p && p.catch){ p.catch(function(){}); }
+    musicStarted=true;
+  }
+  function syncVol(){
+    if(!music){ return; }
+    music.volume=targetVol();
+  }
+  function setMuteUI(){
+    var b=$("btn-mute");
+    b.classList.toggle("is-muted", !!ST.muted);
+    b.setAttribute("aria-pressed", ST.muted ? "true" : "false");
+    b.setAttribute("aria-label", ST.muted ? "تشغيل الموسيقى" : "كتم الموسيقى");
+  }
+  $("btn-mute").addEventListener("click", function(){
+    ST.muted=!ST.muted; saveST(); setMuteUI();
+    if(ST.muted){ if(music){ music.pause(); } }
+    else { playMusic(); }
+  });
+  document.addEventListener("click", function once(){
+    document.removeEventListener("click", once);
+    playMusic();
+  }, false);
+  setMuteUI();
+
+  // ---------- التنقل ----------
   var BANK={ nahw:window.Q_NAHW||[], balagha:window.Q_BALAGHA||[], adab:window.Q_ADAB||[] };
   var BRANCH_NAME={nahw:"النحو", balagha:"البلاغة", adab:"الأدب"};
   var DIFF_NAME={easy:"سهل", medium:"متوسط", hard:"صعب"};
@@ -20,15 +72,94 @@
     var screens=document.querySelectorAll(".screen");
     for(var i=0;i<screens.length;i++){ screens[i].classList.remove("is-active"); }
     $("screen-"+id).classList.add("is-active");
+    if(id==="start" || id==="ach"){ renderStats(); }
+    if(id==="ach"){ renderBadges(); }
+    syncVol();
     window.scrollTo(0,0);
   }
 
+  function renderStats(){
+    $("st-total").textContent=ar(ST.total);
+    $("st-best").textContent=ar(ST.best);
+    $("st-rounds").textContent=ar(ST.rounds);
+    $("ach-total").textContent=ar(ST.total);
+    $("ach-best").textContent=ar(ST.best);
+    $("ach-rounds").textContent=ar(ST.rounds);
+    $("rs-total").textContent=ar(ST.total);
+    $("rs-best").textContent=ar(ST.best);
+  }
+
+  // ---------- الشارات ----------
+  var BADGES=[
+    {id:"first", ic:"★", t:"أول جولة", d:"لعبت أول جولة", on:function(s){ return s.rounds>=1; }},
+    {id:"win", ic:"✦", t:"بطل جولة", d:"وصلت لآخر سؤال", on:function(s){ return s.wins>=1; }},
+    {id:"k5", ic:"◆", t:"٥٠٠٠ نقطة", d:"مجموع نقاطك وصل ٥٠٠٠", on:function(s){ return s.total>=5000; }},
+    {id:"r5", ic:"❖", t:"خمس جولات", d:"لعبت ٥ جولات", on:function(s){ return s.rounds>=5; }},
+    {id:"k10", ic:"◆", t:"١٠٠٠٠ نقطة", d:"مجموع نقاطك وصل ١٠٠٠٠", on:function(s){ return s.total>=10000; }},
+    {id:"r10", ic:"❖", t:"عشر جولات", d:"لعبت ١٠ جولات", on:function(s){ return s.rounds>=10; }},
+    {id:"k20", ic:"◆", t:"٢٠٠٠٠ نقطة", d:"مجموع نقاطك وصل ٢٠٠٠٠", on:function(s){ return s.total>=20000; }},
+    {id:"k50", ic:"♛", t:"٥٠٠٠٠ نقطة", d:"مجموع نقاطك وصل ٥٠٠٠٠", on:function(s){ return s.total>=50000; }}
+  ];
+  function renderBadges(){
+    var box=$("badges"); box.innerHTML="";
+    var got=0;
+    for(var i=0;i<BADGES.length;i++){
+      var b=BADGES[i], earned=b.on(ST);
+      if(earned){ got++; }
+      var row=document.createElement("div");
+      row.className="badge"+(earned?" on":"");
+      var ic=document.createElement("span"); ic.className="b-ic"; ic.textContent=earned?b.ic:"•";
+      var tx=document.createElement("span"); tx.className="b-tx";
+      var st=document.createElement("strong"); st.textContent=b.t;
+      var sd=document.createElement("small"); sd.textContent=b.d;
+      tx.appendChild(st); tx.appendChild(sd);
+      row.appendChild(ic); row.appendChild(tx);
+      box.appendChild(row);
+    }
+    $("ach-count").textContent="خدت "+ar(got)+" من "+ar(BADGES.length)+" شارة";
+  }
+
+  // ---------- إشعار النقط ----------
+  function maybeMilestone(){
+    var crossed=[];
+    for(var i=0;i<MILESTONES.length;i++){
+      var m=MILESTONES[i];
+      if(ST.total>=m && ST.shown.indexOf(m)===-1){ crossed.push(m); }
+    }
+    if(!crossed.length){ return; }
+    for(var k=0;k<crossed.length;k++){ ST.shown.push(crossed[k]); }
+    saveST();
+    openMilestone(crossed[crossed.length-1]);
+  }
+  function openMilestone(m){
+    $("ms-icon").textContent="★";
+    $("ms-title").textContent="مبروك يا بطل";
+    $("ms-text").textContent="مجموع نقاطك وصل "+ar(m)+" نقطة. ابعت للمستر عشان يبعتلك هديتك.";
+    $("ms-name").value=ST.name||"";
+    $("ms-error").hidden=true;
+    $("milestone").hidden=false;
+  }
+  $("ms-close").addEventListener("click", function(){ $("milestone").hidden=true; });
+  $("ms-send").addEventListener("click", function(){
+    var nm=($("ms-name").value||"").trim();
+    if(!nm){ $("ms-error").hidden=false; $("ms-name").focus(); return; }
+    ST.name=nm; saveST();
+    var msg="السلام عليكم يا مستر مصطفى،\nأنا "+nm+" من تطبيق «تحدي العربية».\nمجموع نقاطي: "+ST.total+" نقطة.\nجولة النهاردة: "+S.score+" نقطة.";
+    var url="https://wa.me/"+TEACHER_WA+"?text="+encodeURIComponent(msg);
+    window.open(url, "_blank");
+    $("milestone").hidden=true;
+  });
+
+  // ---------- البداية ----------
   $("btn-start").addEventListener("click", function(){ show("level"); });
+  $("btn-ach-start").addEventListener("click", function(){ show("ach"); });
+  $("btn-ach-result").addEventListener("click", function(){ show("ach"); });
 
   var backs=document.querySelectorAll("[data-back]");
   for(var b=0;b<backs.length;b++){
     backs[b].addEventListener("click", function(){
-      show(this.getAttribute("data-back")==="start" ? "start" : "level");
+      var t=this.getAttribute("data-back");
+      show(t==="level" ? "level" : "start");
     });
   }
 
@@ -49,6 +180,7 @@
     });
   }
 
+  // ---------- الجولة ----------
   function startRound(){
     var pool=BANK[S.branch].filter(function(q){ return q.d===S.diff; });
     if(pool.length<ROUND){ pool=BANK[S.branch].slice(); }
@@ -113,7 +245,6 @@
       if(S.idx===ROUND-1){ S.win=true; }
     } else { S.failed=true; }
     $("hud-score").textContent=ar(S.score);
-    $("q-value").textContent="قيمة السؤال: "+ar(LADDER[S.idx])+" نقطة";
     $("progress-fill").style.width=(((S.idx+1)/ROUND)*100)+"%";
 
     var head=$("fb-head");
@@ -187,6 +318,12 @@
 
   function finish(win){
     $("progress-fill").style.width="100%";
+    ST.total += S.score;
+    ST.rounds += 1;
+    if(win){ ST.wins += 1; }
+    if(S.score>ST.best){ ST.best=S.score; }
+    saveST();
+
     var icon=$("result-icon"), title=$("result-title"), sub=$("result-sub");
     if(win){
       icon.textContent="★"; icon.className="trophy";
@@ -201,10 +338,14 @@
     var answeredCount=S.answered ? S.idx+1 : S.idx;
     $("result-stats").textContent="إجابات صحيحة: "+ar(S.correct)+" من "+ar(answeredCount);
     show("result");
+    renderStats();
+    maybeMilestone();
   }
 
   $("btn-again").addEventListener("click", startRound);
   $("btn-home").addEventListener("click", function(){ show("start"); });
+
+  renderStats();
 
   if("serviceWorker" in navigator){
     window.addEventListener("load", function(){
