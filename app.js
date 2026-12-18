@@ -30,7 +30,7 @@
   // ---------- الموسيقى ----------
   var music=$("bg-music");
   var musicStarted=false;
-  function targetVol(){ return isGame() ? 0.10 : 0.30; }
+  function targetVol(){ return isGame() ? 0.16 : 0.32; }
   function isGame(){ return $("screen-game").classList.contains("is-active"); }
   function playMusic(){
     if(!music || ST.muted){ return; }
@@ -39,10 +39,18 @@
     if(p && p.catch){ p.catch(function(){}); }
     musicStarted=true;
   }
-  function syncVol(){
+  var volTimer=null;
+  function fadeTo(target){
     if(!music){ return; }
-    music.volume=targetVol();
+    if(volTimer){ clearInterval(volTimer); }
+    var cur=music.volume, steps=14, i=0;
+    volTimer=setInterval(function(){
+      i++;
+      music.volume=Math.max(0, Math.min(1, cur+(target-cur)*(i/steps)));
+      if(i>=steps){ clearInterval(volTimer); volTimer=null; }
+    }, 32);
   }
+  function syncVol(){ fadeTo(targetVol()); }
   function setMuteUI(){
     var b=$("btn-mute");
     b.classList.toggle("is-muted", !!ST.muted);
