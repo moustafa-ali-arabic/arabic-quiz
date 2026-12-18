@@ -1,0 +1,214 @@
+(function(){
+  "use strict";
+
+  var LADDER=[100,200,300,500,1000,2000,4000,8000,16000,32000];
+  var ROUND=10;
+  var LETTERS=["أ","ب","ج","د"];
+
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d];}); }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;} return a; }
+  function $(id){ return document.getElementById(id); }
+
+  var BANK={ nahw:window.Q_NAHW||[], balagha:window.Q_BALAGHA||[], adab:window.Q_ADAB||[] };
+  var BRANCH_NAME={nahw:"النحو", balagha:"البلاغة", adab:"الأدب"};
+  var DIFF_NAME={easy:"سهل", medium:"متوسط", hard:"صعب"};
+
+  var S={branch:null, diff:null, queue:[], idx:0, score:0, correct:0,
+         answered:false, failed:false, win:false, lives:{}};
+
+  function show(id){
+    var screens=document.querySelectorAll(".screen");
+    for(var i=0;i<screens.length;i++){ screens[i].classList.remove("is-active"); }
+    $("screen-"+id).classList.add("is-active");
+    window.scrollTo(0,0);
+  }
+
+  $("btn-start").addEventListener("click", function(){ show("level"); });
+
+  var backs=document.querySelectorAll("[data-back]");
+  for(var b=0;b<backs.length;b++){
+    backs[b].addEventListener("click", function(){
+      show(this.getAttribute("data-back")==="start" ? "start" : "level");
+    });
+  }
+
+  var branchBtns=document.querySelectorAll("[data-branch]");
+  for(var i=0;i<branchBtns.length;i++){
+    branchBtns[i].addEventListener("click", function(){
+      S.branch=this.getAttribute("data-branch");
+      $("diff-title").textContent=BRANCH_NAME[S.branch]+" — اختر الصعوبة";
+      show("diff");
+    });
+  }
+
+  var diffBtns=document.querySelectorAll("[data-diff]");
+  for(var j=0;j<diffBtns.length;j++){
+    diffBtns[j].addEventListener("click", function(){
+      S.diff=this.getAttribute("data-diff");
+      startRound();
+    });
+  }
+
+  function startRound(){
+    var pool=BANK[S.branch].filter(function(q){ return q.d===S.diff; });
+    if(pool.length<ROUND){ pool=BANK[S.branch].slice(); }
+    S.queue=shuffle(pool.slice()).slice(0,ROUND).map(function(q){
+      var order=shuffle([0,1,2,3]);
+      return {q:q.q, o:order.map(function(k){ return q.o[k]; }), a:order.indexOf(q.a), e:q.e};
+    });
+    S.idx=0; S.score=0; S.correct=0; S.failed=false; S.win=false;
+    S.lives={fifty:false, friend:false, audience:false};
+    resetLifelines();
+    show("game");
+    renderQuestion();
+  }
+
+  function resetLifelines(){
+    var ls=document.querySelectorAll(".life");
+    for(var k=0;k<ls.length;k++){ ls[k].disabled=false; }
+    var h=document.querySelector(".friend-hint"); if(h){ h.parentNode.removeChild(h); }
+  }
+
+  function renderQuestion(){
+    S.answered=false;
+    var item=S.queue[S.idx];
+    $("hud-q").textContent=ar(S.idx+1)+" من "+ar(ROUND);
+    $("hud-score").textContent=ar(S.score);
+    $("q-value").textContent="قيمة السؤال: "+ar(LADDER[S.idx])+" نقطة";
+    $("progress-fill").style.width=((S.idx)/ROUND*100)+"%";
+    $("q-text").textContent=item.q;
+
+    var box=$("options"); box.innerHTML="";
+    for(var o=0;o<item.o.length;o++){
+      (function(k){
+        var btn=document.createElement("button");
+        btn.className="opt"; btn.setAttribute("data-i",k); btn.type="button";
+        var badge=document.createElement("span"); badge.className="badge"; badge.textContent=LETTERS[k];
+        var txt=document.createElement("span"); txt.className="opt-text"; txt.textContent=item.o[k];
+        btn.appendChild(badge); btn.appendChild(txt);
+        btn.addEventListener("click", function(){ answer(k); });
+        box.appendChild(btn);
+      })(o);
+    }
+    $("feedback").hidden=true;
+    $("fb-head").textContent=""; $("fb-explain").textContent="";
+    var h=document.querySelector(".friend-hint"); if(h){ h.parentNode.removeChild(h); }
+    $("btn-next").textContent="السؤال التالي";
+  }
+
+  function answer(k){
+    if(S.answered){ return; }
+    S.answered=true;
+    var item=S.queue[S.idx];
+    var btns=$("options").querySelectorAll(".opt");
+    for(var i=0;i<btns.length;i++){
+      btns[i].disabled=true;
+      var bi=+btns[i].getAttribute("data-i");
+      if(bi===item.a){ btns[i].classList.add("correct"); }
+      if(bi===k && k!==item.a){ btns[i].classList.add("wrong"); }
+    }
+    var ok=(k===item.a);
+    if(ok){
+      S.score+=LADDER[S.idx]; S.correct++;
+      if(S.idx===ROUND-1){ S.win=true; }
+    } else { S.failed=true; }
+    $("hud-score").textContent=ar(S.score);
+    $("q-value").textContent="قيمة السؤال: "+ar(LADDER[S.idx])+" نقطة";
+    $("progress-fill").style.width=(((S.idx+1)/ROUND)*100)+"%";
+
+    var head=$("fb-head");
+    head.textContent=ok ? "إجابة صحيحة" : "إجابة غير صحيحة";
+    head.className="fb-head "+(ok?"ok":"no");
+    $("fb-explain").textContent=item.e;
+    $("btn-next").textContent=(ok && S.idx<ROUND-1) ? "السؤال التالي" : "النتيجة";
+    $("feedback").hidden=false;
+    try{ $("feedback").scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){}
+  }
+
+  $("btn-next").addEventListener("click", function(){
+    if(S.failed || S.idx===ROUND-1){ finish(S.win); return; }
+    S.idx++; renderQuestion();
+  });
+
+  var lifeBtns=document.querySelectorAll(".life");
+  for(var L=0;L<lifeBtns.length;L++){
+    lifeBtns[L].addEventListener("click", function(){
+      if(S.answered){ return; }
+      var kind=this.getAttribute("data-life");
+      if(S.lives[kind]){ return; }
+      S.lives[kind]=true; this.disabled=true;
+      var item=S.queue[S.idx];
+      if(kind==="audience"){ showAudience(item); return; }
+      var btns=$("options").querySelectorAll(".opt");
+      var wrongs=[];
+      for(var i=0;i<btns.length;i++){ if(+btns[i].getAttribute("data-i")!==item.a){ wrongs.push(btns[i]); } }
+      shuffle(wrongs);
+      for(var w=0;w<2 && w<wrongs.length;w++){ wrongs[w].disabled=true; wrongs[w].classList.add("dim"); }
+      if(kind==="friend"){
+        var h=document.createElement("p");
+        h.className="friend-hint";
+        h.textContent="صاحبك بيقولك: "+firstClause(item.e);
+        $("lifelines").parentNode.insertBefore(h,$("feedback"));
+      }
+    });
+  }
+
+  function firstClause(t){
+    var cut=t.search(/[،؛:.]/);
+    var s2=(cut>12) ? t.slice(0,cut) : t;
+    if(s2.length>95){ s2=s2.slice(0,95)+"…"; }
+    return s2;
+  }
+
+  function showAudience(item){
+    var btns=$("options").querySelectorAll(".opt");
+    var correctPct=45+Math.floor(Math.random()*35);
+    var rest=100-correctPct;
+    var a1=Math.max(3, Math.round(rest*0.45));
+    var a2=Math.max(3, Math.round((rest-a1)*0.55));
+    var a3=rest-a1-a2;
+    if(a3<1){ a3=1; a2=Math.max(1,a2-1); }
+    var share=[a1,a2,a3]; shuffle(share);
+    var s=0, vals=[];
+    for(var j=0;j<btns.length;j++){
+      var isC=(+btns[j].getAttribute("data-i")===item.a);
+      vals[j]=isC ? correctPct : share[s++];
+    }
+    for(var k=0;k<btns.length;k++){
+      var bar=document.createElement("span"); bar.className="aud-bar";
+      var fill=document.createElement("i"); fill.style.width=vals[k]+"%";
+      bar.appendChild(fill); btns[k].appendChild(bar);
+      var pct=document.createElement("span"); pct.className="aud-pct"; pct.textContent=ar(vals[k])+"٪";
+      btns[k].appendChild(pct);
+    }
+  }
+
+  $("btn-quit").addEventListener("click", function(){ finish(false); });
+
+  function finish(win){
+    $("progress-fill").style.width="100%";
+    var icon=$("result-icon"), title=$("result-title"), sub=$("result-sub");
+    if(win){
+      icon.textContent="★"; icon.className="trophy";
+      title.textContent="فوز"; title.className="";
+      sub.textContent="أتممت جولة "+BRANCH_NAME[S.branch]+" — مستوى "+DIFF_NAME[S.diff];
+    } else {
+      icon.textContent="✦"; icon.className="trophy lose";
+      title.textContent="انتهت الجولة"; title.className="lose";
+      sub.textContent="وصلت إلى السؤال "+ar(S.idx+1)+" من "+ar(ROUND);
+    }
+    $("result-score").textContent=ar(S.score);
+    var answeredCount=S.answered ? S.idx+1 : S.idx;
+    $("result-stats").textContent="إجابات صحيحة: "+ar(S.correct)+" من "+ar(answeredCount);
+    show("result");
+  }
+
+  $("btn-again").addEventListener("click", startRound);
+  $("btn-home").addEventListener("click", function(){ show("start"); });
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
