@@ -13,7 +13,7 @@
   function $(id){ return document.getElementById(id); }
 
   // ---------- التخزين ----------
-  var DEFAULT_ST={total:0, best:0, rounds:0, wins:0, name:"", muted:false, shown:[]};
+  var DEFAULT_ST={total:0, best:0, rounds:0, wins:0, name:"", muted:false, ttsMuted:false, shown:[], played:[]};
   function loadST(){
     try{
       var raw=localStorage.getItem(STORE_KEY);
@@ -21,6 +21,7 @@
       var o=JSON.parse(raw), st=JSON.parse(JSON.stringify(DEFAULT_ST));
       for(var k in st){ if(o[k]!==undefined){ st[k]=o[k]; } }
       if(!(st.shown instanceof Array)){ st.shown=[]; }
+      if(!(st.played instanceof Array)){ st.played=[]; }
       return st;
     }catch(e){ return JSON.parse(JSON.stringify(DEFAULT_ST)); }
   }
@@ -56,6 +57,10 @@
     b.classList.toggle("is-muted", !!ST.muted);
     b.setAttribute("aria-pressed", ST.muted ? "true" : "false");
     b.setAttribute("aria-label", ST.muted ? "تشغيل الموسيقى" : "كتم الموسيقى");
+    var v=$("btn-tts");
+    v.classList.toggle("is-muted", !!ST.ttsMuted);
+    v.setAttribute("aria-pressed", ST.ttsMuted ? "true" : "false");
+    v.setAttribute("aria-label", ST.ttsMuted ? "تشغيل النطق" : "كتم النطق");
   }
   $("btn-mute").addEventListener("click", function(){
     ST.muted=!ST.muted; saveST(); setMuteUI();
@@ -68,6 +73,67 @@
   }, false);
   setMuteUI();
 
+  // ---------- النطق (Web Speech API) ----------
+  var synth = window.speechSynthesis || null;
+  var voices = [];
+  var ttsSafety = null;
+  function loadVoices(){ try{ voices = synth ? synth.getVoices() : []; }catch(e){ voices = []; } }
+  if(synth){
+    loadVoices();
+    if(typeof synth.onvoiceschanged!=="undefined"){ synth.onvoiceschanged = loadVoices; }
+  }
+  function pickVoice(){
+    var ar = voices.filter(function(v){ return /^ar/i.test(v.lang || ""); });
+    var eg = ar.filter(function(v){ return /^ar[-_]EG/i.test(v.lang); })[0];
+    var sa = ar.filter(function(v){ return /^ar[-_]SA/i.test(v.lang); })[0];
+    return eg || sa || ar[0] || null;
+  }
+  function hasArabicVoice(){ return !!pickVoice(); }
+  function stopSpeech(){
+    if(!synth){ return; }
+    try{ synth.cancel(); }catch(e){}
+    if(ttsSafety){ clearTimeout(ttsSafety); ttsSafety=null; }
+    fadeTo(targetVol());
+  }
+  function speak(text){
+    if(!synth || !text){ return; }
+    try{ synth.cancel(); }catch(e){}
+    var u=new SpeechSynthesisUtterance(text);
+    var v=pickVoice();
+    if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="ar-EG"; }
+    u.rate=0.9; u.pitch=1; u.volume=1;
+    u.onstart=function(){
+      fadeTo(0.05);
+      if(ttsSafety){ clearTimeout(ttsSafety); }
+      ttsSafety=setTimeout(function(){ ttsSafety=null; fadeTo(targetVol()); }, 40000);
+    };
+    u.onend=function(){ if(ttsSafety){ clearTimeout(ttsSafety); ttsSafety=null; } fadeTo(targetVol()); };
+    u.onerror=function(){ if(ttsSafety){ clearTimeout(ttsSafety); ttsSafety=null; } fadeTo(targetVol()); };
+    try{ synth.speak(u); }catch(e){ fadeTo(targetVol()); }
+  }
+  function speakQuestion(){
+    if(!S.queue.length){ return; }
+    var it=S.queue[S.idx];
+    var t=it.q + ". الاختيارات: ";
+    for(var i=0;i<it.o.length;i++){ t += LETTERS[i] + " " + it.o[i] + ". "; }
+    speak(t);
+  }
+  $("btn-speak").addEventListener("click", function(){
+    if(!hasArabicVoice()){ showVoiceNote(); return; }
+    speakQuestion();
+  });
+  function showVoiceNote(){
+    var n=$("tts-note");
+    if(!n){ return; }
+    n.hidden=false;
+    if(ttsSafety){ clearTimeout(ttsSafety); }
+    ttsSafety=setTimeout(function(){ n.hidden=true; ttsSafety=null; }, 9000);
+  }
+  $("btn-tts").addEventListener("click", function(){
+    ST.ttsMuted=!ST.ttsMuted; saveST(); setMuteUI();
+    if(ST.ttsMuted){ stopSpeech(); } else { speakQuestion(); }
+  });
+
   // ---------- التنقل ----------
   var BANK={ nahw:window.Q_NAHW||[], balagha:window.Q_BALAGHA||[], adab:window.Q_ADAB||[] };
   var BRANCH_NAME={nahw:"النحو", balagha:"البلاغة", adab:"الأدب"};
@@ -77,6 +143,7 @@
          answered:false, failed:false, win:false, lives:{}};
 
   function show(id){
+    if(id!=="game"){ stopSpeech(); }
     var screens=document.querySelectorAll(".screen");
     for(var i=0;i<screens.length;i++){ screens[i].classList.remove("is-active"); }
     $("screen-"+id).classList.add("is-active");
@@ -189,10 +256,39 @@
   }
 
   // ---------- الجولة ----------
+  function qid(q){
+    var s=q.q, h=0;
+    for(var i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))|0; }
+    return (h>>>0).toString(36);
+  }
+  function pickFresh(pool){
+    var played={};
+    for(var i=0;i<ST.played.length;i++){ played[ST.played[i]]=true; }
+    var fresh=pool.filter(function(q){ return !played[qid(q)]; });
+    if(fresh.length>=ROUND){
+      return {list: shuffle(fresh.slice()).slice(0,ROUND), reset:false};
+    }
+    var poolIds=pool.map(qid);
+    var freshIds={};
+    for(var f=0;f<fresh.length;f++){ freshIds[qid(fresh[f])]=true; }
+    ST.played=ST.played.filter(function(id){ return poolIds.indexOf(id)===-1; });
+    var again=pool.filter(function(q){ return !freshIds[qid(q)]; });
+    var need=ROUND-fresh.length;
+    var fill=shuffle(again.slice()).slice(0,need);
+    return {list: shuffle(fresh.concat(fill)), reset:true};
+  }
+
   function startRound(){
     var pool=BANK[S.branch].filter(function(q){ return q.d===S.diff; });
     if(pool.length<ROUND){ pool=BANK[S.branch].slice(); }
-    S.queue=shuffle(pool.slice()).slice(0,ROUND).map(function(q){
+    var picked=pickFresh(pool);
+    for(var pi=0;pi<picked.list.length;pi++){
+      var id=qid(picked.list[pi]);
+      if(ST.played.indexOf(id)===-1){ ST.played.push(id); }
+    }
+    if(ST.played.length>600){ ST.played=ST.played.slice(-600); }
+    saveST();
+    S.queue=picked.list.map(function(q){
       var order=shuffle([0,1,2,3]);
       return {q:q.q, o:order.map(function(k){ return q.o[k]; }), a:order.indexOf(q.a), e:q.e};
     });
@@ -234,11 +330,13 @@
     $("fb-head").textContent=""; $("fb-explain").textContent="";
     var h=document.querySelector(".friend-hint"); if(h){ h.parentNode.removeChild(h); }
     $("btn-next").textContent="السؤال التالي";
+    if(!ST.ttsMuted && hasArabicVoice()){ speakQuestion(); }
   }
 
   function answer(k){
     if(S.answered){ return; }
     S.answered=true;
+    stopSpeech();
     var item=S.queue[S.idx];
     var btns=$("options").querySelectorAll(".opt");
     for(var i=0;i<btns.length;i++){
@@ -325,6 +423,7 @@
   $("btn-quit").addEventListener("click", function(){ finish(false); });
 
   function finish(win){
+    stopSpeech();
     $("progress-fill").style.width="100%";
     ST.total += S.score;
     ST.rounds += 1;

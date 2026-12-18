@@ -17,10 +17,16 @@
 <body>
 <div class="glow"></div>
 
-<button class="mute" id="btn-mute" aria-label="كتم الموسيقى" aria-pressed="false">
-  <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-</button>
+<div class="controls">
+  <button class="ctl" id="btn-mute" aria-label="كتم الموسيقى" aria-pressed="false">
+    <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <button class="ctl" id="btn-tts" aria-label="كتم النطق" aria-pressed="false">
+    <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="3" height="14" rx="1.2" fill="currentColor"/><rect x="8" y="8" width="2.4" height="8" rx="1" fill="currentColor"/><path d="M14 6.5h4.5M14 12h6M14 17.5h3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="3" height="14" rx="1.2" fill="currentColor"/><rect x="8" y="8" width="2.4" height="8" rx="1" fill="currentColor"/><path d="M14 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+  </button>
+</div>
 
 <main id="app">
 
@@ -111,8 +117,15 @@
     <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
 
     <div class="q-card">
-      <p class="q-value" id="q-value">قيمة السؤال: ١٠٠ نقطة</p>
+      <div class="q-top">
+        <p class="q-value" id="q-value">قيمة السؤال: ١٠٠ نقطة</p>
+        <button class="speak-btn" id="btn-speak" aria-label="اسمع السؤال">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>اسمع السؤال</span>
+        </button>
+      </div>
       <p class="q-text" id="q-text"></p>
+      <p class="tts-note" id="tts-note" hidden>جهازك ماعندهوش صوت عربي مثبت. من إعدادات الجهاز: اللغة ← تحويل النص إلى كلام ← نزّل العربية (مصر).</p>
     </div>
 
     <div class="options" id="options"></div>

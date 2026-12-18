@@ -72,7 +72,7 @@ h1{font-size:2.5rem; line-height:1.45; margin:6px 0 10px; color:var(--gold-2);
 .dots i.off{background:rgba(255,255,255,.18)}
 
 /* ===== game ===== */
-.hud{display:flex; align-items:center; gap:10px; padding:4px 0 8px 56px}
+.hud{display:flex; align-items:center; gap:10px; padding:4px 0 8px 96px}
 .chip{display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:11px;
   background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); line-height:1.6}
 .chip-label{font-size:.72rem; color:#93a4bd}
@@ -143,15 +143,22 @@ h1{font-size:2.5rem; line-height:1.45; margin:6px 0 10px; color:var(--gold-2);
 .result-wrap .actions{margin-top:20px}
 
 /* ===== mute button ===== */
-.mute{position:fixed; top:calc(10px + env(safe-area-inset-top)); left:10px; z-index:40;
-  width:42px; height:42px; border-radius:50%; display:grid; place-items:center; cursor:pointer;
+.controls{position:fixed; top:calc(10px + env(safe-area-inset-top)); left:10px; z-index:40; display:flex; gap:6px}
+.ctl{width:38px; height:38px; border-radius:50%; display:grid; place-items:center; cursor:pointer;
   background:rgba(10,26,51,.72); border:1.5px solid rgba(212,175,55,.45); color:var(--gold-2);
   backdrop-filter:blur(6px)}
-.mute svg{width:22px; height:22px}
-.mute .ic-off{display:none}
-.mute.is-muted .ic-on{display:none}
-.mute.is-muted .ic-off{display:block}
-.mute.is-muted{color:#8b9ab0; border-color:rgba(255,255,255,.18)}
+.ctl svg{width:20px; height:20px}
+.ctl .ic-off{display:none}
+.ctl.is-muted .ic-on{display:none}
+.ctl.is-muted .ic-off{display:block}
+.ctl.is-muted{color:#8b9ab0; border-color:rgba(255,255,255,.18)}
+.q-top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.q-top .q-value{margin:0; flex:1}
+.speak-btn{display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-family:inherit;
+  padding:5px 10px; border-radius:10px; font-size:.78rem; color:var(--gold-2);
+  background:rgba(212,175,55,.12); border:1px solid rgba(212,175,55,.4)}
+.speak-btn svg{width:15px; height:15px}
+.speak-btn:active{transform:scale(.97)}
 
 /* ===== stats strip ===== */
 .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 4px}
@@ -203,3 +210,6 @@ h1{font-size:2.5rem; line-height:1.45; margin:6px 0 10px; color:var(--gold-2);
 .ms-input:focus{outline:none; border-color:var(--gold)}
 .ms-error{margin:6px 0 0; color:#ff9b8f; font-size:.8rem}
 .modal-card .btn{width:100%; margin-top:10px}
+
+.tts-note{margin:10px 0 0; padding:8px 10px; border-radius:10px; font-size:.78rem; line-height:1.7;
+  color:#ffd9a0; background:rgba(212,175,55,.10); border:1px solid rgba(212,175,55,.35)}
