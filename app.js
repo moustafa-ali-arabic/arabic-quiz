@@ -348,6 +348,11 @@
   renderStats();
 
   if("serviceWorker" in navigator){
+    var hadController=!!navigator.serviceWorker.controller;
+    var reloadedOnce=false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(hadController && !reloadedOnce){ reloadedOnce=true; location.reload(); }
+    });
     window.addEventListener("load", function(){
       navigator.serviceWorker.register("sw.js").catch(function(){});
     });
