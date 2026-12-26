@@ -1,0 +1,3442 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a33">
+<title>تأسيس النحو — مسابقة أسبوعية | الأستاذ مصطفى علي</title>
+<style>
+:root{
+  --navy:#0a1a33; --navy-2:#0e2447; --navy-3:#122c55;
+  --gold:#d4af37; --gold-2:#f3d98b; --gold-3:#b8912a;
+  --cream:#f7f1e3;
+  --ok:#2f9e6f; --bad:#c0392b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+body{
+  min-height:100vh; min-height:100dvh;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #173463 0%, rgba(10,26,51,0) 60%),
+    linear-gradient(180deg,#0a1a33 0%,#08152a 100%);
+  color:var(--cream);
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic","Cairo","Tajawal","Segoe UI",Tahoma,system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  font-size:17px; line-height:1.9;
+  overflow-x:hidden;
+}
+.glow{position:fixed; inset:auto -20% -30% -20%; height:50vh; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(212,175,55,.16), rgba(212,175,55,0)); z-index:0}
+#app{position:relative; z-index:1; max-width:560px; margin:0 auto; padding:18px 16px calc(24px + env(safe-area-inset-bottom)); min-height:100dvh; display:flex; flex-direction:column}
+
+.screen{display:none; flex:1; flex-direction:column; animation:fade .28s ease}
+.screen.is-active{display:flex}
+@keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+
+/* brand */
+.brand{margin:auto 0; text-align:center; padding:8px 0}
+.emblem{width:112px; height:112px; margin:0 auto 10px; filter:drop-shadow(0 8px 22px rgba(212,175,55,.28))}
+.emblem.small{width:84px; height:84px}
+.emblem svg{width:100%; height:100%}
+h1{font-size:2.3rem; line-height:1.45; margin:6px 0 10px; color:var(--gold-2); font-weight:800}
+.host{font-size:1.2rem; margin:0 0 4px; color:var(--cream); font-weight:700}
+.tagline{font-size:.95rem; margin:0; color:#b9c6da; line-height:1.8}
+.actions{display:flex; flex-direction:column; gap:12px; margin-top:22px}
+.hint{text-align:center; color:#93a4bd; font-size:.8rem; margin:10px 0 0; line-height:1.7; padding:0 4px}
+
+/* buttons */
+.btn{appearance:none; border:0; cursor:pointer; font-family:inherit; font-size:1.1rem; font-weight:700;
+  border-radius:14px; padding:14px 22px; transition:transform .12s ease, filter .12s; width:100%}
+.btn:active{transform:scale(.985)}
+.btn-gold{background:linear-gradient(180deg,var(--gold-2),var(--gold) 55%,var(--gold-3)); color:#221a04;
+  box-shadow:0 10px 24px rgba(212,175,55,.26), inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ghost{background:transparent; color:var(--gold-2); border:1.5px solid rgba(212,175,55,.5)}
+.btn-lg{padding:16px 22px; font-size:1.25rem; border-radius:16px}
+.btn-back{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#cdd8e8;
+  font-family:inherit; font-size:.9rem; padding:7px 14px; border-radius:11px; cursor:pointer; width:auto}
+.topbar{display:flex; align-items:center; gap:8px; padding:6px 0 14px}
+.topbar-title{font-size:1.1rem; font-weight:800; color:var(--gold-2)}
+.spacer{flex:1}
+.pill{background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); color:#dfe7f3;
+  font-size:.8rem; padding:5px 11px; border-radius:999px; white-space:nowrap}
+
+/* cards */
+.cards{display:flex; flex-direction:column; gap:12px}
+.stage-label{font-size:.8rem; color:#8fa2bd; margin:14px 2px 0}
+.card{display:flex; align-items:center; gap:14px; width:100%; text-align:right; cursor:pointer;
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:14px 16px; color:var(--cream);
+  font-family:inherit; font-size:1.05rem; font-weight:700; transition:border-color .15s, transform .12s}
+.card:active{transform:scale(.99); border-color:rgba(212,175,55,.6)}
+.card .badge{width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
+  background:rgba(212,175,55,.16); color:var(--gold-2); font-weight:800; font-size:1rem; flex:none}
+.card .meta{display:block; font-size:.78rem; color:#9fb0c9; font-weight:400; margin-top:2px}
+
+/* form */
+.field{display:block; margin-bottom:14px}
+.field span{display:block; font-size:.85rem; color:#b9c6da; margin-bottom:6px}
+.field em{font-style:normal; color:#7f92ad}
+.field input{width:100%; font-family:inherit; font-size:1.05rem; padding:13px 14px; border-radius:13px;
+  border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:var(--cream)}
+.field input:focus{outline:none; border-color:var(--gold); background:rgba(255,255,255,.08)}
+.err{color:#ff9d8f; font-size:.85rem; min-height:1.2em; margin:8px 0 0; text-align:center}
+
+/* play */
+.progress{height:6px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden; margin-bottom:14px}
+.progress i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--gold-3),var(--gold-2)); transition:width .3s}
+.qcard{background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.1); border-radius:18px; padding:16px 16px 12px; margin-bottom:14px}
+.qtext{margin:0 0 10px; font-size:1.15rem; font-weight:700; line-height:1.9}
+.speak{background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.4); color:var(--gold-2);
+  font-family:inherit; font-size:.85rem; padding:6px 12px; border-radius:10px; cursor:pointer}
+.options{display:flex; flex-direction:column; gap:10px}
+.opt{display:flex; align-items:center; gap:12px; width:100%; text-align:right; cursor:pointer;
+  background:rgba(255,255,255,.05); border:1.5px solid rgba(255,255,255,.12); border-radius:14px;
+  padding:13px 14px; color:var(--cream); font-family:inherit; font-size:1.02rem; line-height:1.7}
+.opt .letter{width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:none;
+  background:rgba(212,175,55,.18); color:var(--gold-2); font-weight:800; font-size:.95rem}
+.opt.right{border-color:var(--ok); background:rgba(47,158,111,.16)}
+.opt.wrong{border-color:var(--bad); background:rgba(192,57,43,.16)}
+.opt:disabled{cursor:default}
+.feedback{display:none; margin-top:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  border-radius:16px; padding:14px}
+.feedback.show{display:block}
+.fb-title{margin:0 0 6px; font-weight:800; color:var(--gold-2)}
+.fb-title.bad{color:#ff9d8f}
+.fb-rule{margin:0 0 12px; font-size:.95rem; color:#cfdaea; line-height:1.9}
+
+/* board */
+.rows{display:flex; flex-direction:column; gap:8px}
+.row{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px;
+  background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09)}
+.row.me{border-color:var(--gold); background:rgba(212,175,55,.12)}
+.row .rank{width:30px; height:30px; border-radius:9px; display:grid; place-items:center; flex:none;
+  background:rgba(212,175,55,.18); color:var(--gold-2); font-weight:800; font-size:.9rem}
+.row .who{flex:1; min-width:0; font-weight:700; font-size:.98rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row .sc{color:var(--gold-2); font-weight:800; font-size:.95rem}
+.empty{text-align:center; color:#93a4bd; padding:26px 10px; font-size:.95rem}
+
+canvas#cert-canvas{width:100%; height:auto; border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.35); margin-bottom:16px}
+
+@media (max-width:380px){
+  h1{font-size:2rem}
+  .qtext{font-size:1.05rem}
+}
+
+#reg-form .hint{margin:14px 0 18px; padding:0 8px; display:block}
+#reg-form .btn{margin-top:4px}
+
+</style>
+<link rel="icon" href="data:image/png;base64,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">
+</head>
+<body>
+<div class="glow"></div>
+<div id="app">
+
+  <!-- ===== البداية ===== -->
+  <section class="screen is-active" id="s-start">
+    <div class="brand">
+      <div class="emblem">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#d4af37" stroke-width="2.5" opacity=".55"/>
+          <circle cx="50" cy="50" r="39" fill="none" stroke="#f3d98b" stroke-width="1" opacity=".35"/>
+          <path d="M50 20 L58 42 L81 42 L62.5 56 L69.5 78 L50 64 L30.5 78 L37.5 56 L19 42 L42 42 Z" fill="#f3d98b"/>
+        </svg>
+      </div>
+      <h1>تأسيس النحو</h1>
+      <p class="host">الأستاذ مصطفى علي علي</p>
+      <p class="tagline">مسابقة أسبوعية بين طلبة كل مرحلة<br>النحو من الصفر — اسم وفعل وحرف، وبعدها كل حاجة</p>
+      <div class="actions">
+        <button class="btn btn-gold btn-lg" id="go-grade">ابدأ المسابقة</button>
+        <button class="btn btn-ghost" id="go-board">الترتيب الأسبوعي</button>
+      </div>
+      <p class="hint" id="week-hint"></p>
+      <p class="hint">م. مصطفى علي — 01141020060</p>
+    </div>
+  </section>
+
+  <!-- ===== اختيار المرحلة ===== -->
+  <section class="screen" id="s-grade">
+    <div class="topbar">
+      <button class="btn-back" data-home>رجوع</button>
+      <div class="spacer"></div>
+      <div class="topbar-title">اختر مرحلتك</div>
+    </div>
+    <div class="cards" id="grade-list"></div>
+  </section>
+
+  <!-- ===== التسجيل ===== -->
+  <section class="screen" id="s-register">
+    <div class="topbar">
+      <button class="btn-back" id="reg-back">رجوع</button>
+      <div class="spacer"></div>
+      <div class="topbar-title" id="reg-title">التسجيل</div>
+    </div>
+    <form id="reg-form" autocomplete="on">
+      <label class="field">
+        <span>الاسم بالكامل</span>
+        <input type="text" id="f-name" required placeholder="اكتب اسمك زي ما تحب يطلع في الشهادة">
+      </label>
+      <label class="field">
+        <span>رقم الموبايل</span>
+        <input type="tel" id="f-phone" required inputmode="numeric" placeholder="01xxxxxxxxx" maxlength="11">
+      </label>
+      <label class="field">
+        <span>الفصل <em>(اختياري)</em></span>
+        <input type="text" id="f-class" placeholder="مثال: 2/1">
+      </label>
+      <p class="hint">البيانات بتتبعت للمستر بس، وبتستخدم عشان ترتيبك وشهادتك.</p>
+      <button class="btn btn-gold btn-lg" type="submit">يلا نلعب</button>
+      <p class="err" id="reg-err"></p>
+    </form>
+  </section>
+
+  <!-- ===== اللعب ===== -->
+  <section class="screen" id="s-play">
+    <div class="topbar">
+      <button class="btn-back" id="quit-round">إنهاء</button>
+      <div class="spacer"></div>
+      <div class="pill" id="q-count">سؤال ١ من ١٠</div>
+      <div class="pill" id="q-score">٠ نقطة</div>
+    </div>
+    <div class="progress"><i id="q-bar"></i></div>
+    <div class="qcard">
+      <p class="qtext" id="q-text"></p>
+      <button class="speak" id="q-speak" type="button">🔊 اسمع السؤال</button>
+    </div>
+    <div class="options" id="q-options"></div>
+    <div class="feedback" id="q-feedback">
+      <p class="fb-title" id="fb-title"></p>
+      <p class="fb-rule" id="fb-rule"></p>
+      <button class="btn btn-gold" id="next-q">السؤال التالي</button>
+    </div>
+  </section>
+
+  <!-- ===== النتيجة ===== -->
+  <section class="screen" id="s-result">
+    <div class="brand">
+      <div class="emblem small">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="#d4af37" stroke-width="2.5" opacity=".55"/>
+          <path d="M50 20 L58 42 L81 42 L62.5 56 L69.5 78 L50 64 L30.5 78 L37.5 56 L19 42 L42 42 Z" fill="#f3d98b"/>
+        </svg>
+      </div>
+      <h1 id="res-score">٠ / ١٠٠</h1>
+      <p class="host" id="res-line">خلّصت الجولة</p>
+      <p class="tagline" id="res-rank"></p>
+      <div class="actions">
+        <button class="btn btn-gold btn-lg" id="go-cert" hidden>هات شهادتي</button>
+        <button class="btn btn-ghost" id="go-board-2">شوف الترتيب</button>
+        <button class="btn btn-ghost" id="go-home">الرئيسية</button>
+      </div>
+      <p class="hint" id="res-note"></p>
+    </div>
+  </section>
+
+  <!-- ===== الترتيب ===== -->
+  <section class="screen" id="s-board">
+    <div class="topbar">
+      <button class="btn-back" data-home>رجوع</button>
+      <div class="spacer"></div>
+      <div class="topbar-title" id="board-title">الترتيب الأسبوعي</div>
+    </div>
+    <p class="hint" id="board-sub"></p>
+    <div id="board-body"></div>
+    <button class="btn btn-gold" id="board-play">العب الأسبوع ده</button>
+  </section>
+
+  <!-- ===== الشهادة ===== -->
+  <section class="screen" id="s-cert">
+    <div class="topbar">
+      <button class="btn-back" data-home>رجوع</button>
+      <div class="spacer"></div>
+      <div class="topbar-title">شهادة التقدير</div>
+    </div>
+    <canvas id="cert-canvas" width="1240" height="1754"></canvas>
+    <div class="actions">
+      <button class="btn btn-gold btn-lg" id="cert-download">حمّل الشهادة</button>
+      <p class="hint">لو الشهادة مش بتحمّل، اعمل ضغط مطوّل على الصورة واختار «حفظ الصورة».</p>
+    </div>
+  </section>
+
+</div>
+<script>
+window.BANKS = {
+ "p5": {
+  "label": "خامسة ابتدائي",
+  "questions": [
+   {
+    "q": "«يَلعبُ الأولادُ في الملعب» — ما نوع كلمة «يلعب»؟",
+    "o": [
+     "حرف",
+     "اسم",
+     "ضمير",
+     "فعل"
+    ],
+    "a": 3,
+    "r": "الفعل كلمة تدل على حدث، وله زمن معروف."
+   },
+   {
+    "q": "«الكتابُ جديدٌ» — كلمة «الكتاب» نوعها:",
+    "o": [
+     "فعل أمر",
+     "فعل",
+     "حرف",
+     "اسم"
+    ],
+    "a": 3,
+    "r": "الاسم يدل على إنسان أو مكان أو شيء، ولا يقترن بزمن."
+   },
+   {
+    "q": "«سافرتُ من القاهرة» — كلمة «من» نوعها:",
+    "o": [
+     "ضمير",
+     "حرف",
+     "اسم",
+     "فعل"
+    ],
+    "a": 1,
+    "r": "الحرف لا يستقل بمعنى، ووظيفته الربط بين الكلمات."
+   },
+   {
+    "q": "أي الكلمات الآتية اسم؟",
+    "o": [
+     "مدرسة",
+     "في",
+     "يكتب",
+     "هل"
+    ],
+    "a": 0,
+    "r": "«مدرسة» اسم يدل على مكان، وما عداها فعل وحرف."
+   },
+   {
+    "q": "أي الكلمات الآتية فعل؟",
+    "o": [
+     "هذا",
+     "قلم",
+     "إلى",
+     "شرب"
+    ],
+    "a": 3,
+    "r": "«شرب» فعل يدل على حدث في زمن ماضٍ."
+   },
+   {
+    "q": "«هذه بنتٌ مؤدبة» — كلمة «بنت»:",
+    "o": [
+     "مذكر",
+     "جمع",
+     "مثنى",
+     "مؤنث"
+    ],
+    "a": 3,
+    "r": "المؤنث ما دل على أنثى، مثل: بنت، أخت، فاطمة."
+   },
+   {
+    "q": "ما علامة التأنيث في كلمة «فاطمة»؟",
+    "o": [
+     "التاء المربوطة",
+     "ياء المخاطبة",
+     "الألف الممدودة",
+     "واو الجماعة"
+    ],
+    "a": 0,
+    "r": "التاء المربوطة من علامات تأنيث الاسم."
+   },
+   {
+    "q": "كلمة «ولدان» تدل على:",
+    "o": [
+     "كثير",
+     "اثنين",
+     "ثلاثة",
+     "واحد"
+    ],
+    "a": 1,
+    "r": "المثنى يدل على اثنين بزيادة ألف ونون في آخره."
+   },
+   {
+    "q": "ما جمع كلمة «كتاب»؟",
+    "o": [
+     "كاتب",
+     "كتابان",
+     "كتب",
+     "مكتبة"
+    ],
+    "a": 2,
+    "r": "«كتب» جمع تكسير لأنه تغيرت صورة مفرده."
+   },
+   {
+    "q": "كلمة «معلمات» جمع:",
+    "o": [
+     "مؤنث سالم",
+     "مذكر سالم",
+     "تكسير",
+     "مثنى"
+    ],
+    "a": 0,
+    "r": "جمع المؤنث السالم بزيادة ألف وتاء على المفرد."
+   },
+   {
+    "q": "أي الضمائر الآتية يدل على المتكلم المفرد؟",
+    "o": [
+     "هو",
+     "أنا",
+     "أنت",
+     "هم"
+    ],
+    "a": 1,
+    "r": "«أنا» ضمير المتكلم المفرد."
+   },
+   {
+    "q": "الضمير «هم» يدل على:",
+    "o": [
+     "متكلم",
+     "مخاطب",
+     "جمع الغائبين",
+     "مفرد غائب"
+    ],
+    "a": 2,
+    "r": "«هم» ضمير للغائبين، و«هو» للمفرد الغائب."
+   },
+   {
+    "q": "الضمير «نحن» يدل على:",
+    "o": [
+     "جماعة المتكلمين",
+     "مخاطب واحد فقط",
+     "غائب مفرد",
+     "مثنى غائب"
+    ],
+    "a": 0,
+    "r": "«نحن» ضمير للمتكلمين، و«أنا» للمتكلم وحده."
+   },
+   {
+    "q": "في «هو مجتهد» — «هو» ضمير:",
+    "o": [
+     "متصل",
+     "اسم موصول",
+     "منفصل",
+     "اسم إشارة"
+    ],
+    "a": 2,
+    "r": "الضمير المنفصل يستقل بنطقه ولا يتصل بكلمة قبله."
+   },
+   {
+    "q": "«الطالبُ مجتهدٌ» — المبتدأ في الجملة:",
+    "o": [
+     "طالب",
+     "مجتهد",
+     "ال",
+     "الطالب"
+    ],
+    "a": 3,
+    "r": "المبتدأ هو الاسم الذي تبدأ به الجملة الاسمية."
+   },
+   {
+    "q": "«الطالبُ مجتهدٌ» — الخبر في الجملة:",
+    "o": [
+     "الطالب",
+     "مجتهد",
+     "طالب",
+     "ال"
+    ],
+    "a": 1,
+    "r": "الخبر يتمم معنى المبتدأ ويخبر عنه."
+   },
+   {
+    "q": "الجملة الاسمية تبدأ بـ:",
+    "o": [
+     "حرف",
+     "فعل",
+     "ظرف",
+     "اسم"
+    ],
+    "a": 3,
+    "r": "الاسمية تبدأ باسم، والفعلية تبدأ بفعل."
+   },
+   {
+    "q": "«كتبَ عليٌّ الدرسَ» — الفعل في الجملة:",
+    "o": [
+     "الدرس",
+     "كتب",
+     "الدرسَ كتب",
+     "علي"
+    ],
+    "a": 1,
+    "r": "الفعل هو ما دل على الحدث، و«علي» فاعل."
+   },
+   {
+    "q": "«يقرأُ محمدٌ القرآنَ» — نوع الفعل «يقرأ»:",
+    "o": [
+     "أمر",
+     "اسم",
+     "ماضٍ",
+     "مضارع"
+    ],
+    "a": 3,
+    "r": "المضارع يدل على حدث يجري الآن أو في المستقبل."
+   },
+   {
+    "q": "«اجلسْ في مكانك» — «اجلس» فعل:",
+    "o": [
+     "مضارع",
+     "ماضٍ",
+     "أمر",
+     "نهي"
+    ],
+    "a": 2,
+    "r": "فعل الأمر يدل على طلب فعل شيء."
+   },
+   {
+    "q": "«ذهبَ الولدُ» — «ذهب» فعل:",
+    "o": [
+     "ماضٍ",
+     "حرف",
+     "أمر",
+     "مضارع"
+    ],
+    "a": 0,
+    "r": "الماضي يدل على حدث انتهى قبل وقت الكلام."
+   },
+   {
+    "q": "«أل» في كلمة «القمر»:",
+    "o": [
+     "أداة تعريف",
+     "حرف جر",
+     "ضمير",
+     "فعل"
+    ],
+    "a": 0,
+    "r": "«أل» تدخل على النكرة فتعرفها، مثل: قمر فنقول القمر."
+   },
+   {
+    "q": "كلمة «قمرٌ» من حيث التعريف والتنكير:",
+    "o": [
+     "علم",
+     "معرفة",
+     "نكرة",
+     "ضمير"
+    ],
+    "a": 2,
+    "r": "النكرة ما قبلها تنوين ولم تدخلها «أل»."
+   },
+   {
+    "q": "«في» من حروف:",
+    "o": [
+     "الجر",
+     "النداء",
+     "الجزم",
+     "النصب"
+    ],
+    "a": 0,
+    "r": "«في» حرف جر يفيد الظرفية، ويجر الاسم بعده."
+   },
+   {
+    "q": "«ذهبتُ إلى البيت» — «إلى»:",
+    "o": [
+     "حرف استفهام",
+     "حرف نفي",
+     "حرف جر",
+     "حرف عطف"
+    ],
+    "a": 2,
+    "r": "«إلى» حرف جر يفيد انتهاء الغاية."
+   },
+   {
+    "q": "«الولدان يلعبان» — كلمة «الولدان»:",
+    "o": [
+     "جمع",
+     "مثنى",
+     "جمع مؤنث",
+     "مفرد"
+    ],
+    "a": 1,
+    "r": "المثنى يدل على اثنين، وعلامة رفعه الألف."
+   },
+   {
+    "q": "كلمة «المعلمون» جمع:",
+    "o": [
+     "مثنى",
+     "مؤنث سالم",
+     "مذكر سالم",
+     "تكسير"
+    ],
+    "a": 2,
+    "r": "جمع المذكر السالم بزيادة واو ونون في حالة الرفع."
+   },
+   {
+    "q": "أي الجمل الآتية اسمية؟",
+    "o": [
+     "يشرقُ الصبحُ",
+     "الشمسُ مشرقةٌ",
+     "اذهبْ الآن",
+     "لم يحضرْ أحدٌ"
+    ],
+    "a": 1,
+    "r": "بدأت باسم، فهي جملة اسمية."
+   },
+   {
+    "q": "كلمة «هند» اسم:",
+    "o": [
+     "مثنى",
+     "مؤنث",
+     "مذكر",
+     "جمع"
+    ],
+    "a": 1,
+    "r": "«هند» علم على أنثى، فهو مؤنث."
+   },
+   {
+    "q": "«العصفورُ يغرّد» — نوع الجملة:",
+    "o": [
+     "اسمية",
+     "استفهامية",
+     "فعلية",
+     "حرفية"
+    ],
+    "a": 0,
+    "r": "بدأت باسم «العصفور»، فالجملة اسمية."
+   }
+  ]
+ },
+ "p6": {
+  "label": "ساتة ابتدائي",
+  "questions": [
+   {
+    "q": "أقسام الكلمة في العربية:",
+    "o": [
+     "أربعة",
+     "خمسة",
+     "اثنان",
+     "ثلاثة"
+    ],
+    "a": 3,
+    "r": "أقسام الكلمة ثلاثة: اسم وفعل وحرف."
+   },
+   {
+    "q": "«اكتبْ درسَك» — نوع الفعل «اكتب»:",
+    "o": [
+     "مضارع",
+     "أمر",
+     "ماضٍ",
+     "نهي"
+    ],
+    "a": 1,
+    "r": "فعل الأمر يدل على طلب فعل شيء."
+   },
+   {
+    "q": "المثنى يدل على:",
+    "o": [
+     "اثنين",
+     "ثلاثة",
+     "أكثر من ثلاثة",
+     "واحد"
+    ],
+    "a": 0,
+    "r": "المثنى يدل على اثنين بزيادة ألف ونون أو ياء ونون."
+   },
+   {
+    "q": "كلمة «معلمتان»:",
+    "o": [
+     "مثنى مؤنث",
+     "جمع مؤنث",
+     "مفرد",
+     "مثنى مذكر"
+    ],
+    "a": 0,
+    "r": "علامة التثنية الألف والنون مع تاء التأنيث."
+   },
+   {
+    "q": "كلمة «المهندسون» جمع:",
+    "o": [
+     "تكسير",
+     "مؤنث سالم",
+     "مذكر سالم",
+     "مثنى"
+    ],
+    "a": 2,
+    "r": "جمع المذكر السالم بزيادة واو ونون في الرفع."
+   },
+   {
+    "q": "«المعلمات» تُرفع بـ:",
+    "o": [
+     "الياء",
+     "الواو",
+     "الضمة",
+     "الألف"
+    ],
+    "a": 2,
+    "r": "جمع المؤنث السالم يرفع بالضمة، وينصب ويجر بالكسرة."
+   },
+   {
+    "q": "«المعلمون» يُرفع بـ:",
+    "o": [
+     "الواو",
+     "الياء",
+     "الضمة",
+     "الألف"
+    ],
+    "a": 0,
+    "r": "جمع المذكر السالم يرفع بالواو، وينصب ويجر بالياء."
+   },
+   {
+    "q": "«الطالبتان» تُرفع بـ:",
+    "o": [
+     "الياء",
+     "الواو",
+     "الألف",
+     "الضمة"
+    ],
+    "a": 2,
+    "r": "المثنى يرفع بالألف، وينصب ويجر بالياء."
+   },
+   {
+    "q": "في «كتابي» الضمير المتصل هو:",
+    "o": [
+     "الياء",
+     "الكاف",
+     "الهاء",
+     "التاء"
+    ],
+    "a": 0,
+    "r": "الياء ضمير متصل يدل على المتكلم."
+   },
+   {
+    "q": "في «بيتك» الضمير المتصل هو:",
+    "o": [
+     "التاء",
+     "الكاف",
+     "الياء",
+     "الهاء"
+    ],
+    "a": 1,
+    "r": "الكاف ضمير متصل يدل على المخاطب."
+   },
+   {
+    "q": "«أنتِ» ضمير:",
+    "o": [
+     "متصل مبني",
+     "منفصل للغائب",
+     "منفصل للمخاطبة",
+     "منفصل للمتكلم"
+    ],
+    "a": 2,
+    "r": "«أنتِ» ضمير منفصل للمخاطبة المؤنثة."
+   },
+   {
+    "q": "«هما» ضمير:",
+    "o": [
+     "للمثنى الغائب",
+     "للجمع",
+     "للمتكلم",
+     "للمخاطب"
+    ],
+    "a": 0,
+    "r": "«هما» للمثنى الغائب، و«هو» للمفرد الغائب."
+   },
+   {
+    "q": "في «ذهبوا» الضمير هو:",
+    "o": [
+     "النون",
+     "التاء",
+     "الألف",
+     "الواو"
+    ],
+    "a": 3,
+    "r": "واو الجماعة ضمير متصل في محل رفع فاعل."
+   },
+   {
+    "q": "الجملة الفعلية تبدأ بـ:",
+    "o": [
+     "حرف",
+     "ضمير",
+     "اسم",
+     "فعل"
+    ],
+    "a": 3,
+    "r": "الفعلية تبدأ بفعل، والاسمية تبدأ باسم."
+   },
+   {
+    "q": "«فهمَ الطالبُ الدرسَ» — الفاعل:",
+    "o": [
+     "الطالب",
+     "فهم",
+     "الدرس",
+     "الجملة كلها"
+    ],
+    "a": 0,
+    "r": "الفاعل هو من قام بالفعل، وحكمه الرفع."
+   },
+   {
+    "q": "«أكلَ الطفلُ التفاحةَ» — المفعول به:",
+    "o": [
+     "الطفل",
+     "التفاحة",
+     "الجملة كلها",
+     "أكل"
+    ],
+    "a": 1,
+    "r": "المفعول به هو من وقع عليه الفعل، وحكمه النصب."
+   },
+   {
+    "q": "«الشجرةُ مورقةٌ» — نوع الجملة:",
+    "o": [
+     "حرفية",
+     "فعلية",
+     "اسمية",
+     "استفهامية"
+    ],
+    "a": 2,
+    "r": "بدأت باسم، فهي اسمية."
+   },
+   {
+    "q": "كلمة «الكتابُ» صارت معرفة بـ:",
+    "o": [
+     "الإشارة",
+     "أل",
+     "التنوين",
+     "الضمير"
+    ],
+    "a": 1,
+    "r": "«أل» تدخل على النكرة فتعرفها."
+   },
+   {
+    "q": "كلمة «كتابٌ» نكرة لأن:",
+    "o": [
+     "فيها تنوين بلا أل",
+     "فيها أل التعريف",
+     "هي علم معروف",
+     "هي ضمير متصل"
+    ],
+    "a": 0,
+    "r": "النكرة ما قبلها تنوين ولم تدخلها «أل»."
+   },
+   {
+    "q": "أي الكلمات الآتية ليست حرف جر؟",
+    "o": [
+     "على",
+     "من",
+     "هل",
+     "إلى"
+    ],
+    "a": 2,
+    "r": "«هل» حرف استفهام، و«من وإلى وعلى» حروف جر."
+   },
+   {
+    "q": "«كتبتُ بالقلم» — الباء:",
+    "o": [
+     "حرف عطف",
+     "حرف نفي",
+     "حرف استفهام",
+     "حرف جر"
+    ],
+    "a": 3,
+    "r": "الباء حرف جر، والاسم بعدها مجرور."
+   },
+   {
+    "q": "«هذا» اسم:",
+    "o": [
+     "موصول",
+     "إشارة",
+     "ضمير",
+     "فعل"
+    ],
+    "a": 1,
+    "r": "«هذا» اسم إشارة للمفرد المذكر القريب."
+   },
+   {
+    "q": "«الذي» اسم:",
+    "o": [
+     "فعل",
+     "موصول",
+     "إشارة",
+     "ضمير"
+    ],
+    "a": 1,
+    "r": "«الذي» اسم موصول للمفرد المذكر."
+   },
+   {
+    "q": "«جاء الذي نجح» — «الذي»:",
+    "o": [
+     "اسم موصول",
+     "ضمير منفصل",
+     "اسم إشارة",
+     "فعل"
+    ],
+    "a": 0,
+    "r": "الأسماء الموصولة تربط بجملة تسمى الصلة."
+   },
+   {
+    "q": "الفعل الماضي يدل على:",
+    "o": [
+     "حدث يجري الآن",
+     "حدث انتهى",
+     "طلب",
+     "نهي"
+    ],
+    "a": 1,
+    "r": "الماضي حدث وقع وانتهى قبل زمن الكلام."
+   },
+   {
+    "q": "الفعل المضارع يدل على:",
+    "o": [
+     "سؤال",
+     "حدث انتهى",
+     "أمر",
+     "حدث يجري الآن"
+    ],
+    "a": 3,
+    "r": "المضارع حدث يجري الآن أو سيحدث."
+   },
+   {
+    "q": "«لا تكتبْ على الجدار» — «تكتب» فعل:",
+    "o": [
+     "أمر",
+     "ماضٍ",
+     "اسم",
+     "مضارع"
+    ],
+    "a": 3,
+    "r": "«لا» الناهية تدخل على المضارع فتجزمه."
+   },
+   {
+    "q": "مثنى كلمة «باب»:",
+    "o": [
+     "أبواب",
+     "باب",
+     "بابان",
+     "بابون"
+    ],
+    "a": 2,
+    "r": "المثنى بزيادة ألف ونون: بابان."
+   },
+   {
+    "q": "كلمة «تلاميذ» جمع:",
+    "o": [
+     "مؤنث سالم",
+     "تكسير",
+     "مثنى",
+     "مذكر سالم"
+    ],
+    "a": 1,
+    "r": "تغيرت صورة المفرد، فهو جمع تكسير."
+   },
+   {
+    "q": "«الطالبان مجتهدان» — نوع الجملة:",
+    "o": [
+     "فعلية",
+     "استفهامية",
+     "حرفية",
+     "اسمية"
+    ],
+    "a": 3,
+    "r": "بدأت باسم «الطالبان»، فهي اسمية."
+   }
+  ]
+ },
+ "p7": {
+  "label": "أولى إعدادي",
+  "questions": [
+   {
+    "q": "الاسم المعرب هو الذي:",
+    "o": [
+     "لا يقبل الحركات",
+     "لا يدخله حرف جر",
+     "يتغير آخره بتغير موقعه",
+     "يثبت آخره على حال واحدة"
+    ],
+    "a": 2,
+    "r": "المعرب يتغير آخره حسب موقعه في الجملة، والمبني يلزم حال واحدة."
+   },
+   {
+    "q": "أي الأسماء الآتية مبني؟",
+    "o": [
+     "محمد",
+     "كتاب",
+     "مدرسة",
+     "هذا"
+    ],
+    "a": 3,
+    "r": "أسماء الإشارة والضمائر والأسماء الموصولة أسماء مبنية."
+   },
+   {
+    "q": "«حضر هؤلاء» — «هؤلاء»:",
+    "o": [
+     "معرب مرفوع بالضمة",
+     "مبني في محل رفع فاعل",
+     "مجرور بالباء",
+     "مبني في محل نصب مفعول به"
+    ],
+    "a": 1,
+    "r": "الاسم المبني لا تظهر عليه الحركة، ويعرب بموقعه."
+   },
+   {
+    "q": "أي المواقع الآتية ليس من المرفوعات؟",
+    "o": [
+     "المفعول به",
+     "الفاعل",
+     "المبتدأ",
+     "الخبر"
+    ],
+    "a": 0,
+    "r": "المرفوعات: الفاعل ونائب الفاعل والمبتدأ والخبر واسم كان وخبر إن."
+   },
+   {
+    "q": "«حضر الطلابُ» — الفاعل مرفوع وعلامة رفعه:",
+    "o": [
+     "الكسرة",
+     "السكون",
+     "الفتحة",
+     "الضمة"
+    ],
+    "a": 3,
+    "r": "الفاعل مرفوع دائمًا، والمفرد تظهر عليه الضمة."
+   },
+   {
+    "q": "«الطلابُ» جمع مذكر سالم، يُرفع بـ:",
+    "o": [
+     "الياء",
+     "الواو",
+     "الألف",
+     "الضمة"
+    ],
+    "a": 1,
+    "r": "جمع المذكر السالم يرفع بالواو وينصب ويجر بالياء."
+   },
+   {
+    "q": "«كُسِرَ الزجاجُ» — «الزجاج»:",
+    "o": [
+     "فاعل مجرور",
+     "مفعول به منصوب",
+     "مبتدأ منصوب",
+     "نائب فاعل مرفوع"
+    ],
+    "a": 3,
+    "r": "الفعل المبني للمجهول يرفع نائب فاعل."
+   },
+   {
+    "q": "المبتدأ يكون:",
+    "o": [
+     "مجرورًا",
+     "مجزومًا",
+     "منصوبًا",
+     "مرفوعًا"
+    ],
+    "a": 3,
+    "r": "المبتدأ مرفوع دائمًا، ما لم يدخله ناسخ."
+   },
+   {
+    "q": "«كان الطالبُ مجتهدًا» — «الطالب»:",
+    "o": [
+     "اسم كان مرفوع",
+     "خبر كان منصوب",
+     "فاعل",
+     "مفعول به"
+    ],
+    "a": 0,
+    "r": "كان ترفع الاسم وتنصب الخبر."
+   },
+   {
+    "q": "«كان الطالبُ مجتهدًا» — «مجتهدًا»:",
+    "o": [
+     "خبر كان منصوب",
+     "حال",
+     "اسم كان مرفوع",
+     "نعت مجرور"
+    ],
+    "a": 0,
+    "r": "خبر كان منصوب، وعلامة نصبه الفتحة."
+   },
+   {
+    "q": "«إنّ الطالبَ مجتهدٌ» — «الطالب»:",
+    "o": [
+     "فاعل",
+     "خبر إن مرفوع",
+     "اسم إن منصوب",
+     "مبتدأ مرفوع"
+    ],
+    "a": 2,
+    "r": "إن تنصب الاسم وترفع الخبر."
+   },
+   {
+    "q": "«قرأتُ الكتابَ» — «الكتاب»:",
+    "o": [
+     "مفعول به منصوب",
+     "اسم مجرور",
+     "فاعل مرفوع",
+     "مبتدأ مرفوع"
+    ],
+    "a": 0,
+    "r": "المفعول به منصوب، وعلامة نصبه الفتحة."
+   },
+   {
+    "q": "علامة نصب المفعول به إذا كان مفردًا:",
+    "o": [
+     "السكون",
+     "الفتحة",
+     "الكسرة",
+     "الضمة"
+    ],
+    "a": 1,
+    "r": "المفرد ينصب بالفتحة الظاهرة."
+   },
+   {
+    "q": "«مررتُ بالمعلمِ» — «المعلم»:",
+    "o": [
+     "مفعول به منصوب بالفتحة",
+     "فاعل مرفوع بالضمة",
+     "مبتدأ مرفوع بالضمة",
+     "اسم مجرور بالباء"
+    ],
+    "a": 3,
+    "r": "حرف الجر يجر الاسم بعده، وعلامة الجر الكسرة."
+   },
+   {
+    "q": "الجملة الفعلية تتكون من:",
+    "o": [
+     "مبتدأ وخبر",
+     "اسم واسم",
+     "فعل وفاعل",
+     "حرف واسم"
+    ],
+    "a": 2,
+    "r": "الفعلية تبدأ بفعل، ويحتاج الفعل إلى فاعل."
+   },
+   {
+    "q": "«الطالبُ يقرأُ» — جملة «يقرأ» في محل:",
+    "o": [
+     "رفع خبر",
+     "نصب مفعول به",
+     "جر بالإضافة",
+     "جزم"
+    ],
+    "a": 0,
+    "r": "الجملة الواقعة بعد المبتدأ خبرًا تكون في محل رفع."
+   },
+   {
+    "q": "«رأيتُ طالبًا مجتهدًا» — «مجتهدًا»:",
+    "o": [
+     "نعت منصوب",
+     "حال منصوب",
+     "مفعول به ثانٍ",
+     "خبر مرفوع"
+    ],
+    "a": 0,
+    "r": "النعت يتبع المنعوت في إعرابه، والمنعوت مفعول به منصوب."
+   },
+   {
+    "q": "كم أمرًا يتبع فيه النعت منعوته؟",
+    "o": [
+     "ثلاثة أمور",
+     "أربعة أمور",
+     "أمرين اثنين",
+     "خمسة أمور"
+    ],
+    "a": 1,
+    "r": "النعت يتبع المنعوت في الإعراب والتعريف والتنكير والعدد والنوع."
+   },
+   {
+    "q": "في «أكرمَه» الضمير المتصل هو:",
+    "o": [
+     "الكاف",
+     "الميم",
+     "الهاء",
+     "الهمزة"
+    ],
+    "a": 2,
+    "r": "الهاء ضمير متصل للغائب، في محل نصب مفعول به."
+   },
+   {
+    "q": "«إياه» ضمير:",
+    "o": [
+     "اسم موصول",
+     "متصل مرفوع",
+     "منفصل منصوب",
+     "اسم إشارة"
+    ],
+    "a": 2,
+    "r": "ضمائر النصب المنفصلة: إياي، إياك، إياه، إياها."
+   },
+   {
+    "q": "مثنى «طالب» في حالة النصب:",
+    "o": [
+     "طالبان",
+     "طالبين",
+     "طالبون",
+     "طلاب"
+    ],
+    "a": 1,
+    "r": "المثنى ينصب ويجر بالياء: طالبين."
+   },
+   {
+    "q": "حكم الفاعل في الجملة:",
+    "o": [
+     "الجزم",
+     "النصب",
+     "الرفع",
+     "الجر"
+    ],
+    "a": 2,
+    "r": "الفاعل مرفوع دائمًا."
+   },
+   {
+    "q": "«لن يحضرَ» — «يحضر»:",
+    "o": [
+     "مرفوع بالضمة",
+     "مجزوم بالسكون",
+     "مجرور بالكسرة",
+     "منصوب بالفتحة"
+    ],
+    "a": 3,
+    "r": "«لن» حرف نصب ينصب المضارع بالفتحة."
+   },
+   {
+    "q": "«لم يحضرْ» — «يحضر»:",
+    "o": [
+     "مجرور بالكسرة",
+     "مجزوم بالسكون",
+     "مرفوع بالضمة",
+     "منصوب بالفتحة"
+    ],
+    "a": 1,
+    "r": "«لم» حرف جزم يجزم المضارع بالسكون."
+   },
+   {
+    "q": "الأفعال التي ترفع المبتدأ وتنصب الخبر:",
+    "o": [
+     "كان وأخواتها",
+     "الحروف الناسخة",
+     "أفعال المدح والذم",
+     "إن وأخواتها"
+    ],
+    "a": 0,
+    "r": "كان وأخواتها ترفع الاسم وتنصب الخبر."
+   },
+   {
+    "q": "«ليس» فعل:",
+    "o": [
+     "مبني للمجهول",
+     "ناسخ ناقص",
+     "تام",
+     "أمر"
+    ],
+    "a": 1,
+    "r": "«ليس» من أخوات كان، ترفع الاسم وتنصب الخبر."
+   },
+   {
+    "q": "«أصبح الجوُّ باردًا» — «باردًا»:",
+    "o": [
+     "نعت مرفوع",
+     "خبر أصبح منصوب",
+     "حال منصوبة",
+     "مفعول به"
+    ],
+    "a": 1,
+    "r": "أصبح من أخوات كان، وخبرها منصوب."
+   },
+   {
+    "q": "«ليت» تفيد:",
+    "o": [
+     "الترجي",
+     "النفي",
+     "الاستدراك",
+     "التمني"
+    ],
+    "a": 3,
+    "r": "«ليت» للتمني، وهو طلب أمر محبوب بعيد الحصول."
+   },
+   {
+    "q": "«لعلّ» تفيد:",
+    "o": [
+     "التوكيد",
+     "التمني",
+     "الترجي",
+     "النفي"
+    ],
+    "a": 2,
+    "r": "«لعل» للترجي، وهو انتظار أمر محبوب ممكن."
+   },
+   {
+    "q": "«العلمُ نورٌ» — «نور»:",
+    "o": [
+     "خبر مرفوع",
+     "فاعل",
+     "مفعول به",
+     "مبتدأ مرفوع"
+    ],
+    "a": 0,
+    "r": "«نور» خبر للمبتدأ «العلم»، وحكمه الرفع."
+   }
+  ]
+ },
+ "p8": {
+  "label": "تانية إعدادي",
+  "questions": [
+   {
+    "q": "أي الأفعال الآتية ليس من أخوات كان؟",
+    "o": [
+     "ظلّ",
+     "إنّ",
+     "أصبح",
+     "صار"
+    ],
+    "a": 1,
+    "r": "«إنّ» حرف ناسخ من أخوات إنّ، وليست فعلًا من أخوات كان."
+   },
+   {
+    "q": "الفعل «صار» يفيد:",
+    "o": [
+     "التشبيه",
+     "التحول",
+     "التمني",
+     "النفي"
+    ],
+    "a": 1,
+    "r": "«صار» تفيد التحول من حال إلى حال."
+   },
+   {
+    "q": "«ما زال المطرُ نازلًا» — «نازلًا»:",
+    "o": [
+     "اسم ما زال مرفوع",
+     "نعت منصوب",
+     "خبر ما زال منصوب",
+     "حال منصوبة"
+    ],
+    "a": 2,
+    "r": "ما زال من أخوات كان، ترفع الاسم وتنصب الخبر."
+   },
+   {
+    "q": "«كأنّ» تفيد:",
+    "o": [
+     "الاستدراك",
+     "التشبيه",
+     "النفي",
+     "الترجي"
+    ],
+    "a": 1,
+    "r": "«كأنّ» للتشبيه، مثل: كأنّ الطالبَ أسدٌ."
+   },
+   {
+    "q": "«لكنّ» تفيد:",
+    "o": [
+     "الاستدراك",
+     "التوكيد",
+     "التشبيه",
+     "التمني"
+    ],
+    "a": 0,
+    "r": "«لكنّ» للاستدراك، أي إثبات حكم بعد نفي ما قبله."
+   },
+   {
+    "q": "«إنّ العلمَ نافعٌ» — «العلم»:",
+    "o": [
+     "خبر إن",
+     "مبتدأ مرفوع",
+     "فاعل",
+     "اسم إن منصوب"
+    ],
+    "a": 3,
+    "r": "إنّ تنصب الاسم وترفع الخبر."
+   },
+   {
+    "q": "«ظنّ وحسِب وجعل» من الأفعال التي:",
+    "o": [
+     "ترفع مبتدأ",
+     "من أفعال المدح",
+     "تنصب مفعولين",
+     "من الحروف الناسخة"
+    ],
+    "a": 2,
+    "r": "أفعال الظن واليقين تنصب مفعولين أصلهما مبتدأ وخبر."
+   },
+   {
+    "q": "«ظننتُ الجوَّ باردًا» — «باردًا»:",
+    "o": [
+     "مفعول به ثانٍ",
+     "تمييز",
+     "حال منصوبة",
+     "خبر مرفوع"
+    ],
+    "a": 0,
+    "r": "«ظنّ» تنصب مفعولين، والثاني هو «باردًا»."
+   },
+   {
+    "q": "«أكرمتُ الضيفَ» — «الضيف»:",
+    "o": [
+     "مبتدأ مرفوع بالضمة",
+     "مفعول به منصوب بالفتحة",
+     "نائب فاعل مرفوع",
+     "فاعل مرفوع بالضمة"
+    ],
+    "a": 1,
+    "r": "المفعول به منصوب، وعلامة نصبه الفتحة."
+   },
+   {
+    "q": "«كُرِمَ الضيفُ» — «الضيف»:",
+    "o": [
+     "مفعول به منصوب",
+     "مبتدأ منصوب",
+     "فاعل منصوب",
+     "نائب فاعل مرفوع"
+    ],
+    "a": 3,
+    "r": "الفعل المبني للمجهول يرفع نائب فاعل."
+   },
+   {
+    "q": "الأسماء الخمسة تُرفع بـ:",
+    "o": [
+     "الياء",
+     "الألف",
+     "الضمة",
+     "الواو"
+    ],
+    "a": 3,
+    "r": "الأسماء الخمسة ترفع بالواو، وتنصب بالألف، وتجر بالياء."
+   },
+   {
+    "q": "«جاء أبوك» — «أبوك»:",
+    "o": [
+     "منصوب بالألف",
+     "مرفوع بالضمة",
+     "فاعل مرفوع بالواو",
+     "مجرور بالياء"
+    ],
+    "a": 2,
+    "r": "من الأسماء الخمسة، ويرفع بالواو."
+   },
+   {
+    "q": "«رأيتُ أباك» — «أباك»:",
+    "o": [
+     "مضاف إليه مجرور بالياء",
+     "منصوب بالفتحة الظاهرة",
+     "مفعول به منصوب بالألف",
+     "فاعل مرفوع بالواو"
+    ],
+    "a": 2,
+    "r": "الأسماء الخمسة تنصب بالألف."
+   },
+   {
+    "q": "«مررتُ بأبيك» — «أبيك»:",
+    "o": [
+     "مرفوع بالواو",
+     "منصوب بالألف",
+     "مجرور بالكسرة",
+     "اسم مجرور بالياء"
+    ],
+    "a": 3,
+    "r": "الأسماء الخمسة تجر بالياء."
+   },
+   {
+    "q": "كلمة «رجال» جمع:",
+    "o": [
+     "مذكر سالم",
+     "تكسير",
+     "مؤنث سالم",
+     "مثنى"
+    ],
+    "a": 1,
+    "r": "تغيرت صورة المفرد، فهو جمع تكسير."
+   },
+   {
+    "q": "«قرأتُ كتبًا» — «كتب» جمع:",
+    "o": [
+     "تكسير",
+     "مفرد",
+     "مذكر سالم",
+     "مؤنث سالم"
+    ],
+    "a": 0,
+    "r": "«كتب» جمع تكسير لكلمة كتاب."
+   },
+   {
+    "q": "النعت الحقيقي يطابق منعوته في النوع، أي في:",
+    "o": [
+     "الإفراد والجمع",
+     "التذكير والتأنيث",
+     "التعريف والتنكير",
+     "الرفع والنصب"
+    ],
+    "a": 1,
+    "r": "النوع معناه التذكير والتأنيث، وهو أحد أربعة أمور يطابق فيها النعت منعوته."
+   },
+   {
+    "q": "«الطالباتُ المجتهداتُ» — «المجتهدات»:",
+    "o": [
+     "خبر مرفوع",
+     "مفعول به",
+     "حال منصوبة",
+     "نعت مرفوع"
+    ],
+    "a": 3,
+    "r": "نعت للطالبات، ويتبعه في الرفع."
+   },
+   {
+    "q": "«جاء محمدٌ وعليٌّ» — «علي»:",
+    "o": [
+     "بدل منصوب",
+     "نعت",
+     "مفعول به",
+     "معطوف مرفوع"
+    ],
+    "a": 3,
+    "r": "المعطوف يتبع المعطوف عليه في الإعراب."
+   },
+   {
+    "q": "«ثم» في العطف تفيد:",
+    "o": [
+     "الترتيب مع التعقيب",
+     "الاستدراك والإضراب",
+     "الترتيب مع التراخي",
+     "النفي والإثبات"
+    ],
+    "a": 2,
+    "r": "«ثم» تفيد الترتيب مع التراخي، و«الفاء» مع التعقيب."
+   },
+   {
+    "q": "«في الدار رجلٌ» — «رجل»:",
+    "o": [
+     "خبر مقدم مرفوع",
+     "اسم مجرور",
+     "فاعل مرفوع",
+     "مبتدأ مؤخر مرفوع"
+    ],
+    "a": 3,
+    "r": "تقدم الخبر شبه الجملة، وتأخر المبتدأ."
+   },
+   {
+    "q": "«عندي كتابٌ» — «كتاب»:",
+    "o": [
+     "مبتدأ مؤخر مرفوع",
+     "فاعل مرفوع",
+     "مفعول به",
+     "خبر مرفوع"
+    ],
+    "a": 0,
+    "r": "«عندي» ظرف في محل رفع خبر مقدم، و«كتاب» مبتدأ مؤخر."
+   },
+   {
+    "q": "أنواع الخبر:",
+    "o": [
+     "أربعة أنواع",
+     "نوعًا واحدًا",
+     "ثلاثة أنواع",
+     "نوعين فقط"
+    ],
+    "a": 2,
+    "r": "الخبر ثلاثة أنواع: مفرد، وجملة، وشبه جملة."
+   },
+   {
+    "q": "«الحديقةُ أزهارُها جميلةٌ» — «أزهارها جميلة»:",
+    "o": [
+     "جملة اسمية في محل رفع خبر",
+     "جملة فعلية لا محل لها",
+     "حال منصوبة للهيئة",
+     "نعت مرفوع بالضمة"
+    ],
+    "a": 0,
+    "r": "الجملة الواقعة خبرًا تكون في محل رفع."
+   },
+   {
+    "q": "الأفعال الناقصة تحتاج إلى:",
+    "o": [
+     "اسم وخبر",
+     "حرف جر",
+     "فاعل ومفعول",
+     "مبتدأ فقط"
+    ],
+    "a": 0,
+    "r": "الفعل الناقص لا يتم معناه إلا باسم وخبر."
+   },
+   {
+    "q": "«ما دام» من:",
+    "o": [
+     "أخوات إن",
+     "حروف الجر",
+     "أخوات كان",
+     "حروف العطف"
+    ],
+    "a": 2,
+    "r": "«ما دام» من أخوات كان، وتفيد استمرار الخبر مدة دوام ما قبلها."
+   },
+   {
+    "q": "«لا» النافية للجنس تعمل عمل:",
+    "o": [
+     "إنّ",
+     "ظنّ",
+     "كان",
+     "ليس"
+    ],
+    "a": 0,
+    "r": "لا النافية للجنس تنصب الاسم وترفع الخبر عمل إنّ."
+   },
+   {
+    "q": "اسم «لا» النافية للجنس:",
+    "o": [
+     "منصوب",
+     "مجزوم",
+     "مرفوع",
+     "مجرور"
+    ],
+    "a": 0,
+    "r": "اسم لا النافية للجنس منصوب، وخبرها مرفوع."
+   },
+   {
+    "q": "«العاملون مجتهدون» — «مجتهدون»:",
+    "o": [
+     "مبتدأ مرفوع",
+     "خبر مرفوع بالواو",
+     "خبر منصوب بالألف",
+     "نعت مجرور بالياء"
+    ],
+    "a": 1,
+    "r": "جمع المذكر السالم يرفع بالواو."
+   },
+   {
+    "q": "«كان» في «كان الجوُّ باردًا» فعل:",
+    "o": [
+     "مبني للمجهول",
+     "ناقص",
+     "أمر",
+     "تام"
+    ],
+    "a": 1,
+    "r": "كان هنا ناقصة لأنها تحتاج إلى خبر يتمم معناها."
+   }
+  ]
+ },
+ "p9": {
+  "label": "تالتة إعدادي",
+  "questions": [
+   {
+    "q": "أي المواقع الآتية من المنصوبات؟",
+    "o": [
+     "المبتدأ",
+     "الخبر",
+     "الفاعل",
+     "الحال"
+    ],
+    "a": 3,
+    "r": "الحال منصوبة، أما الفاعل والمبتدأ والخبر فمرفوعة."
+   },
+   {
+    "q": "«فرحتُ فرحًا» — «فرحًا»:",
+    "o": [
+     "مفعول مطلق",
+     "تمييز",
+     "مفعول به",
+     "حال"
+    ],
+    "a": 0,
+    "r": "المفعول المطلق مصدر منصوب يؤكد الفعل."
+   },
+   {
+    "q": "المفعول المطلق:",
+    "o": [
+     "مصدر منصوب يؤكد الفعل",
+     "اسم منصوب يبين الهيئة",
+     "مصدر منصوب يبين السبب",
+     "ظرف منصوب للزمان"
+    ],
+    "a": 0,
+    "r": "المفعول المطلق مصدر منصوب يؤكد الفعل أو يبين نوعه أو عدده."
+   },
+   {
+    "q": "«قمتُ احترامًا للمعلم» — «احترامًا»:",
+    "o": [
+     "مفعول مطلق",
+     "مفعول لأجله",
+     "تمييز",
+     "حال"
+    ],
+    "a": 1,
+    "r": "المفعول لأجله مصدر منصوب يبين سبب حدوث الفعل."
+   },
+   {
+    "q": "«صمتُ يومَ الاثنين» — «يوم»:",
+    "o": [
+     "مفعول فيه منصوب",
+     "حال منصوبة",
+     "ظرف مجرور بالباء",
+     "مفعول به منصوب"
+    ],
+    "a": 0,
+    "r": "المفعول فيه ظرف منصوب يدل على زمان أو مكان."
+   },
+   {
+    "q": "«جلستُ أمامَ البيت» — «أمام»:",
+    "o": [
+     "مفعول به منصوب",
+     "حرف جر مبني",
+     "حال منصوبة",
+     "ظرف مكان منصوب"
+    ],
+    "a": 3,
+    "r": "«أمام» ظرف مكان منصوب، وهو مضاف."
+   },
+   {
+    "q": "«جاء الطالبُ مسرورًا» — «مسرورًا»:",
+    "o": [
+     "حال منصوبة",
+     "تمييز",
+     "نعت منصوب",
+     "خبر مرفوع"
+    ],
+    "a": 0,
+    "r": "الحال اسم منصوب يبين هيئة صاحبه عند وقوع الفعل."
+   },
+   {
+    "q": "«شربتُ الماءَ صافيًا» — «صافيًا»:",
+    "o": [
+     "نعت",
+     "مفعول به ثانٍ",
+     "حال",
+     "تمييز"
+    ],
+    "a": 2,
+    "r": "«صافيًا» تبين هيئة الماء عند الشرب، فهي حال."
+   },
+   {
+    "q": "«اشتريتُ رطلًا عسلًا» — «عسلًا»:",
+    "o": [
+     "مفعول به",
+     "نعت",
+     "حال",
+     "تمييز"
+    ],
+    "a": 3,
+    "r": "التمييز يفسر الإبهام في الاسم قبله."
+   },
+   {
+    "q": "«طاب محمدٌ نفسًا» — «نفسًا»:",
+    "o": [
+     "حال",
+     "تمييز",
+     "مفعول به",
+     "مفعول مطلق"
+    ],
+    "a": 1,
+    "r": "«نفسًا» تفسر ما أبهمه الفعل «طاب»."
+   },
+   {
+    "q": "«صليتُ في مساجدَ كثيرةٍ» — «مساجد»:",
+    "o": [
+     "مجرور بالكسرة",
+     "مجرور بالفتحة",
+     "مرفوع بالضمة",
+     "منصوب بالفتحة"
+    ],
+    "a": 1,
+    "r": "صيغة منتهى الجموع ممنوعة من الصرف، وتجر بالفتحة."
+   },
+   {
+    "q": "كلمة «فاطمة» ممنوعة من الصرف للعلمية و:",
+    "o": [
+     "وزن الفعل",
+     "العجمة",
+     "التأنيث",
+     "الجمع"
+    ],
+    "a": 2,
+    "r": "العلمية والتأنيث يمنعان الاسم من الصرف."
+   },
+   {
+    "q": "الأفعال الخمسة تُرفع بـ:",
+    "o": [
+     "ثبوت النون",
+     "الضمة",
+     "الألف",
+     "الواو"
+    ],
+    "a": 0,
+    "r": "الأفعال الخمسة ترفع بثبوت النون، وتنصب وتجزم بحذفها."
+   },
+   {
+    "q": "«الطلاب يذهبون» — «يذهبون»:",
+    "o": [
+     "منصوب بالفتحة",
+     "مبني على الفتح",
+     "مرفوع بثبوت النون",
+     "مجزوم بالسكون"
+    ],
+    "a": 2,
+    "r": "من الأفعال الخمسة، ويرفع بثبوت النون."
+   },
+   {
+    "q": "«لم يذهبوا» — «يذهبوا»:",
+    "o": [
+     "منصوب بحذف النون",
+     "مبني على السكون",
+     "مرفوع بثبوت النون",
+     "مجزوم بحذف النون"
+    ],
+    "a": 3,
+    "r": "«لم» تجزم، وعلامة الجزم حذف النون."
+   },
+   {
+    "q": "«كُتِبَ الدرسُ» — «الدرس»:",
+    "o": [
+     "مبتدأ منصوب",
+     "نائب فاعل مرفوع",
+     "فاعل منصوب",
+     "مفعول به منصوب"
+    ],
+    "a": 1,
+    "r": "الفعل المبني للمجهول يرفع نائب فاعل."
+   },
+   {
+    "q": "«يُكرَمُ المجتهدُ» — «المجتهد»:",
+    "o": [
+     "نائب فاعل مرفوع",
+     "مفعول به منصوب",
+     "خبر مرفوع",
+     "فاعل منصوب"
+    ],
+    "a": 0,
+    "r": "نائب الفاعل مرفوع دائمًا."
+   },
+   {
+    "q": "الاستثناء التام المثبت يكون المستثنى فيه:",
+    "o": [
+     "منصوبًا وجوبًا",
+     "يجوز فيه الوجهان",
+     "مجرورًا وجوبًا",
+     "مرفوعًا وجوبًا"
+    ],
+    "a": 0,
+    "r": "إذا كان الاستثناء تامًا مثبتًا وجب نصب المستثنى."
+   },
+   {
+    "q": "«حضر الطلابُ إلا محمدًا» — «محمدًا»:",
+    "o": [
+     "مفعول به",
+     "مستثنى منصوب",
+     "بدل مرفوع",
+     "حال منصوبة"
+    ],
+    "a": 1,
+    "r": "المستثنى بإلا في التام المثبت منصوب."
+   },
+   {
+    "q": "«إن تدرسْ تنجحْ» — «تدرس»:",
+    "o": [
+     "مبني على الفتح",
+     "مرفوع بالضمة الظاهرة",
+     "منصوب بالفتحة الظاهرة",
+     "مجزوم بـ إن الشرطية"
+    ],
+    "a": 3,
+    "r": "إن الشرطية تجزم فعل الشرط وجوابه."
+   },
+   {
+    "q": "«من يجتهدْ فله جائزة» — «يجتهد»:",
+    "o": [
+     "مبني",
+     "منصوب بالفتحة",
+     "مجزوم بـ من",
+     "مرفوع بالضمة"
+    ],
+    "a": 2,
+    "r": "«من» أداة شرط جازمة تجزم الفعل."
+   },
+   {
+    "q": "أي الأدوات الآتية أداة شرط جازمة؟",
+    "o": [
+     "هل",
+     "قد",
+     "ليت",
+     "إن"
+    ],
+    "a": 3,
+    "r": "أدوات الشرط الجازمة: إن، ومن، وما، ومهما، ومتى."
+   },
+   {
+    "q": "«إنّ» تنصب:",
+    "o": [
+     "الاسم",
+     "لا تنصب شيئًا",
+     "الاسم والخبر",
+     "الخبر"
+    ],
+    "a": 0,
+    "r": "إن تنصب الاسم وترفع الخبر."
+   },
+   {
+    "q": "اسم الفاعل من «كتب»:",
+    "o": [
+     "مكتوب",
+     "كاتب",
+     "كتاب",
+     "مكتب"
+    ],
+    "a": 1,
+    "r": "اسم الفاعل يدل على من قام بالفعل، من الثلاثي على وزن فاعل."
+   },
+   {
+    "q": "اسم المفعول من «كتب»:",
+    "o": [
+     "كاتب",
+     "مكتب",
+     "كتابة",
+     "مكتوب"
+    ],
+    "a": 3,
+    "r": "اسم المفعول يدل على من وقع عليه الفعل، من الثلاثي على وزن مفعول."
+   },
+   {
+    "q": "جمع المذكر السالم يُنصب ويُجر بـ:",
+    "o": [
+     "الضمة",
+     "الواو",
+     "الياء",
+     "الألف"
+    ],
+    "a": 2,
+    "r": "جمع المذكر السالم يرفع بالواو، وينصب ويجر بالياء."
+   },
+   {
+    "q": "في «كتابنا» الضمير «نا»:",
+    "o": [
+     "متصل في محل رفع فاعل",
+     "منفصل في محل رفع",
+     "في محل جر بالإضافة",
+     "اسم إشارة مبني"
+    ],
+    "a": 2,
+    "r": "«نا» ضمير متصل يضاف إليه الاسم، فهو في محل جر."
+   },
+   {
+    "q": "الجملة التي تقع خبرًا:",
+    "o": [
+     "في محل نصب",
+     "في محل رفع",
+     "لا محل لها من الإعراب",
+     "في محل جر"
+    ],
+    "a": 1,
+    "r": "الجملة الواقعة خبرًا تكون في محل رفع."
+   },
+   {
+    "q": "«رأيتُ الطائرَ صاعدًا» — «صاعدًا»:",
+    "o": [
+     "نعت منصوب",
+     "مفعول به ثانٍ",
+     "حال منصوبة",
+     "تمييز"
+    ],
+    "a": 2,
+    "r": "«صاعدًا» تبين هيئة الطائر عند الرؤية، فهي حال."
+   },
+   {
+    "q": "«كان وأخواتها» تدخل على:",
+    "o": [
+     "الفعل",
+     "الجملة الاسمية",
+     "الجملة الفعلية",
+     "الحرف"
+    ],
+    "a": 1,
+    "r": "النواسخ تدخل على الجملة الاسمية فتغير حكم طرفيها."
+   }
+  ]
+ },
+ "s1": {
+  "label": "أولى ثانوي",
+  "questions": [
+   {
+    "q": "أي المواقع الآتية ليس مرفوعًا؟",
+    "o": [
+     "اسم كان",
+     "الفاعل",
+     "خبر كان",
+     "المبتدأ"
+    ],
+    "a": 2,
+    "r": "كان ترفع الاسم وتنصب الخبر، فخبر كان منصوب."
+   },
+   {
+    "q": "خبر كان حكمه:",
+    "o": [
+     "مرفوع",
+     "مجرور",
+     "مجزوم",
+     "منصوب"
+    ],
+    "a": 3,
+    "r": "كان وأخواتها تنصب الخبر."
+   },
+   {
+    "q": "اسم إنّ حكمه:",
+    "o": [
+     "مجزوم",
+     "منصوب",
+     "مجرور",
+     "مرفوع"
+    ],
+    "a": 1,
+    "r": "إن وأخواتها تنصب الاسم وترفع الخبر."
+   },
+   {
+    "q": "أي المواقع الآتية ليس من المنصوبات؟",
+    "o": [
+     "الفاعل",
+     "الحال",
+     "المفعول به",
+     "التمييز"
+    ],
+    "a": 0,
+    "r": "الفاعل مرفوع، أما الحال والتمييز والمفعول به فمنصوبة."
+   },
+   {
+    "q": "«سرتُ والنيلَ» — «النيل»:",
+    "o": [
+     "معطوف مرفوع بالواو",
+     "حال منصوبة",
+     "مفعول به منصوب",
+     "مفعول معه منصوب"
+    ],
+    "a": 3,
+    "r": "المفعول معه اسم منصوب بعد واو بمعنى «مع»."
+   },
+   {
+    "q": "«استقبلتُ الضيفَ مبتسمًا» — «مبتسمًا»:",
+    "o": [
+     "حال منصوبة",
+     "نعت منصوب",
+     "مفعول به ثانٍ",
+     "تمييز"
+    ],
+    "a": 0,
+    "r": "الحال تبين هيئة صاحبها عند وقوع الفعل."
+   },
+   {
+    "q": "المجرورات في العربية:",
+    "o": [
+     "ثلاثة أنواع",
+     "أربعة أنواع",
+     "نوع واحد",
+     "نوعان"
+    ],
+    "a": 0,
+    "r": "المجرورات: بالحرف، وبالإضافة، وبالتبعية."
+   },
+   {
+    "q": "«كتابُ الطالبِ» — «الطالب»:",
+    "o": [
+     "فاعل مرفوع",
+     "نعت مجرور",
+     "مضاف إليه مجرور",
+     "مفعول به"
+    ],
+    "a": 2,
+    "r": "المضاف إليه مجرور دائمًا."
+   },
+   {
+    "q": "«مررتُ بالبيتِ الكبيرِ» — «الكبير»:",
+    "o": [
+     "حال منصوبة",
+     "خبر مرفوع بالضمة",
+     "نعت مجرور بالتبعية",
+     "مضاف إليه مجرور"
+    ],
+    "a": 2,
+    "r": "النعت يتبع منعوته في الإعراب، والمنعوت مجرور بالباء."
+   },
+   {
+    "q": "«يا طالبُ» — «طالب»:",
+    "o": [
+     "منصوب بالفتحة الظاهرة",
+     "مجرور بالكسرة الظاهرة",
+     "مرفوع بالضمة الظاهرة",
+     "مبني على الضم في محل نصب"
+    ],
+    "a": 3,
+    "r": "المنادى المفرد العلم يبنى على ما يرفع به."
+   },
+   {
+    "q": "«يا عبدَ اللهِ» — «عبد»:",
+    "o": [
+     "مرفوع بالضمة الظاهرة",
+     "منادى منصوب لأنه مضاف",
+     "مبني على الضم في محل نصب",
+     "مجرور بالإضافة"
+    ],
+    "a": 1,
+    "r": "المنادى المضاف منصوب."
+   },
+   {
+    "q": "«هل حضرتَ؟» — «هل»:",
+    "o": [
+     "حرف نفي",
+     "حرف جر",
+     "اسم استفهام",
+     "حرف استفهام"
+    ],
+    "a": 3,
+    "r": "«هل» حرف استفهام لا محل له من الإعراب."
+   },
+   {
+    "q": "«أين» اسم استفهام يدل على:",
+    "o": [
+     "الحال",
+     "المكان",
+     "العدد",
+     "الزمان"
+    ],
+    "a": 1,
+    "r": "«أين» للاستفهام عن المكان، و«متى» عن الزمان."
+   },
+   {
+    "q": "«ما زارنا أحدٌ» — «ما»:",
+    "o": [
+     "حرف جر",
+     "حرف استفهام",
+     "حرف نفي",
+     "اسم موصول"
+    ],
+    "a": 2,
+    "r": "«ما» هنا نافية، و«أحد» فاعل مرفوع."
+   },
+   {
+    "q": "التوكيد نوعان:",
+    "o": [
+     "مفرد وجملة",
+     "اسمي وفعلي",
+     "مرفوع ومنصوب",
+     "لفظي ومعنوي"
+    ],
+    "a": 3,
+    "r": "التوكيد لفظي بتكرار اللفظ، ومعنوي بألفاظ مخصوصة."
+   },
+   {
+    "q": "«كلّ ونفس وعين» من ألفاظ:",
+    "o": [
+     "التوكيد اللفظي",
+     "التوكيد المعنوي",
+     "البدل",
+     "النعت"
+    ],
+    "a": 1,
+    "r": "من ألفاظ التوكيد المعنوي: نفسه، عينه، كله، جميع."
+   },
+   {
+    "q": "«ما أجملَ السماءَ!» — أسلوب:",
+    "o": [
+     "تعجب",
+     "نفي",
+     "مدح",
+     "استفهام"
+    ],
+    "a": 0,
+    "r": "«ما أفعلَه» من صيغ التعجب القياسية."
+   },
+   {
+    "q": "«أجملْ بالسماءِ» — أسلوب:",
+    "o": [
+     "ذم",
+     "نداء",
+     "قسم",
+     "تعجب"
+    ],
+    "a": 3,
+    "r": "«أفعِلْ به» الصيغة الثانية للتعجب القياسي."
+   },
+   {
+    "q": "«نعم» فعل:",
+    "o": [
+     "نفي",
+     "تعجب",
+     "مدح",
+     "ذم"
+    ],
+    "a": 2,
+    "r": "«نعم» فعل ماضٍ لإنشاء المدح."
+   },
+   {
+    "q": "«بئس» فعل:",
+    "o": [
+     "مدح",
+     "استفهام",
+     "نفي",
+     "ذم"
+    ],
+    "a": 3,
+    "r": "«بئس» فعل ماضٍ لإنشاء الذم."
+   },
+   {
+    "q": "«كم كتابٍ قرأتُ» — «كم»:",
+    "o": [
+     "خبرية تفيد الكثرة",
+     "نافية عاملة",
+     "شرطية جازمة",
+     "استفهامية للعدد"
+    ],
+    "a": 0,
+    "r": "كم الخبرية تفيد الكثرة، وتمييزها مجرور."
+   },
+   {
+    "q": "«كم كتابًا قرأتَ؟» — «كم»:",
+    "o": [
+     "شرطية",
+     "نافية",
+     "استفهامية",
+     "خبرية"
+    ],
+    "a": 2,
+    "r": "كم الاستفهامية للاستفهام عن العدد، وتمييزها منصوب."
+   },
+   {
+    "q": "«الذي» اسم موصول للمفرد:",
+    "o": [
+     "المذكر",
+     "الجمع",
+     "المؤنث",
+     "المثنى"
+    ],
+    "a": 0,
+    "r": "الذي للمفرد المذكر، والتي للمفردة المؤنثة."
+   },
+   {
+    "q": "«اللاتي» اسم موصول لـ:",
+    "o": [
+     "جمع المؤنث",
+     "جمع المذكر",
+     "المفرد المؤنث",
+     "المثنى المؤنث"
+    ],
+    "a": 0,
+    "r": "اللاتي واللائي لجمع المؤنث."
+   },
+   {
+    "q": "الجملة الواقعة صلة للموصول:",
+    "o": [
+     "في محل رفع خبرًا",
+     "لا محل لها من الإعراب",
+     "في محل جر بالإضافة",
+     "في محل نصب مفعولًا"
+    ],
+    "a": 1,
+    "r": "صلة الموصول لا محل لها من الإعراب."
+   },
+   {
+    "q": "«أكرمتُ الذي نجح» — «الذي»:",
+    "o": [
+     "مبتدأ مرفوع بالضمة",
+     "مبني في محل نصب مفعول به",
+     "مجرور بالباء الزائدة",
+     "مرفوع فاعل بالضمة"
+    ],
+    "a": 1,
+    "r": "الاسم الموصول مبني، ويعرب بموقعه في الجملة."
+   },
+   {
+    "q": "اسم الفاعل يعمل عمل:",
+    "o": [
+     "الظرف",
+     "الحرف",
+     "الفعل",
+     "الاسم الجامد"
+    ],
+    "a": 2,
+    "r": "اسم الفاعل يعمل عمل الفعل في الرفع والنصب."
+   },
+   {
+    "q": "الحال حكمها:",
+    "o": [
+     "الرفع",
+     "النصب",
+     "الجزم",
+     "الجر"
+    ],
+    "a": 1,
+    "r": "الحال منصوبة دائمًا."
+   },
+   {
+    "q": "التمييز:",
+    "o": [
+     "فعل ناقص ناسخ",
+     "اسم منصوب يفسر الإبهام",
+     "اسم مرفوع بالضمة",
+     "حرف ناسخ مبني"
+    ],
+    "a": 1,
+    "r": "التمييز اسم منصوب يرفع الإبهام عن الاسم قبله."
+   },
+   {
+    "q": "«لا» النافية للجنس تنصب:",
+    "o": [
+     "الاسم وترفع الخبر",
+     "الخبر وترفع الاسم",
+     "لا تنصب شيئًا",
+     "الاسم والخبر معًا"
+    ],
+    "a": 0,
+    "r": "لا النافية للجنس تعمل عمل إنّ: تنصب الاسم وترفع الخبر."
+   }
+  ]
+ },
+ "s2": {
+  "label": "تانية ثانوي",
+  "questions": [
+   {
+    "q": "«ظنّ» من الأفعال التي:",
+    "o": [
+     "ترفع مبتدأ",
+     "تنصب مفعولًا واحدًا",
+     "تنصب ثلاثة مفاعيل",
+     "تنصب مفعولين"
+    ],
+    "a": 3,
+    "r": "أفعال الظن تنصب مفعولين أصلهما مبتدأ وخبر."
+   },
+   {
+    "q": "«أعلمَ وأرى» تنصب:",
+    "o": [
+     "ثلاثة مفاعيل",
+     "مفعولين",
+     "لا مفعول لها",
+     "مفعولًا واحدًا"
+    ],
+    "a": 0,
+    "r": "أعلم وأرى من الأفعال التي تنصب ثلاثة مفاعيل."
+   },
+   {
+    "q": "«جعلتُ الطينَ خزفًا» — «خزفًا»:",
+    "o": [
+     "خبر مرفوع",
+     "مفعول به ثانٍ",
+     "حال منصوبة",
+     "تمييز"
+    ],
+    "a": 1,
+    "r": "«جعل» تنصب مفعولين، والثاني «خزفًا»."
+   },
+   {
+    "q": "الجملة الواقعة خبرًا:",
+    "o": [
+     "في محل نصب",
+     "في محل جر",
+     "لا محل لها من الإعراب",
+     "في محل رفع"
+    ],
+    "a": 3,
+    "r": "الجملة الخبرية في محل رفع."
+   },
+   {
+    "q": "الجملة الواقعة صلة الموصول:",
+    "o": [
+     "في محل نصب مفعولًا",
+     "لا محل لها من الإعراب",
+     "في محل جر بالإضافة",
+     "في محل رفع خبرًا"
+    ],
+    "a": 1,
+    "r": "صلة الموصول لا محل لها من الإعراب."
+   },
+   {
+    "q": "الجملة الابتدائية المستأنفة:",
+    "o": [
+     "في محل جر بالإضافة",
+     "لا محل لها من الإعراب",
+     "في محل نصب مفعولًا",
+     "في محل رفع خبرًا"
+    ],
+    "a": 1,
+    "r": "الجملة المستأنفة لا محل لها من الإعراب."
+   },
+   {
+    "q": "جواب الشرط غير الجازم:",
+    "o": [
+     "لا محل له من الإعراب",
+     "في محل رفع خبرًا",
+     "في محل نصب مفعولًا",
+     "في محل جزم بإن"
+    ],
+    "a": 0,
+    "r": "جواب الشرط غير الجازم لا محل له من الإعراب."
+   },
+   {
+    "q": "الممنوع من الصرف يُجر بالفتحة إذا:",
+    "o": [
+     "كان مرفوعًا بالضمة",
+     "كان مضافًا لغيره",
+     "لم يضف ولم تدخله أل",
+     "كان معرفًا بأل"
+    ],
+    "a": 2,
+    "r": "إذا أضيف أو دخلته أل جر بالكسرة."
+   },
+   {
+    "q": "«مررتُ بمساجدَ» — «مساجد»:",
+    "o": [
+     "مجرور بالفتحة",
+     "مرفوع بالضمة",
+     "منصوب بالفتحة",
+     "مجرور بالكسرة"
+    ],
+    "a": 0,
+    "r": "صيغة منتهى الجموع ممنوعة من الصرف."
+   },
+   {
+    "q": "كلمة «مكة» ممنوعة من الصرف للعلمية و:",
+    "o": [
+     "وزن الفعل",
+     "العجمة",
+     "التأنيث",
+     "الجمع"
+    ],
+    "a": 2,
+    "r": "العلمية والتأنيث من أسباب منع الصرف."
+   },
+   {
+    "q": "كلمة «أحمد» ممنوعة من الصرف للعلمية و:",
+    "o": [
+     "الجمع",
+     "وزن الفعل",
+     "العجمة",
+     "التأنيث"
+    ],
+    "a": 1,
+    "r": "«أحمد» على وزن أفعل، وهو وزن خاص بالأفعال."
+   },
+   {
+    "q": "كم ركنًا للاستثناء؟",
+    "o": [
+     "ثلاثة أركان",
+     "ركنان اثنان",
+     "أربعة أركان",
+     "خمسة أركان"
+    ],
+    "a": 0,
+    "r": "أركان الاستثناء: المستثنى منه، والمستثنى، والأداة."
+   },
+   {
+    "q": "«إلا» أداة:",
+    "o": [
+     "استثناء",
+     "نفي",
+     "استفهام",
+     "شرط"
+    ],
+    "a": 0,
+    "r": "«إلا» أشهر أدوات الاستثناء."
+   },
+   {
+    "q": "«حضر الطلابُ غيرَ محمدٍ» — «غير»:",
+    "o": [
+     "بدل مرفوع بالضمة",
+     "نعت مجرور بالكسرة",
+     "مفعول به منصوب",
+     "مستثنى منصوب وهو مضاف"
+    ],
+    "a": 3,
+    "r": "«غير» و«سوى» يأخذان حكم المستثنى بإلا."
+   },
+   {
+    "q": "«نحن العربَ نكرم الضيف» — «العرب»:",
+    "o": [
+     "حال منصوبة",
+     "مختص منصوب",
+     "خبر مرفوع",
+     "مفعول به"
+    ],
+    "a": 1,
+    "r": "أسلوب الاختصاص يذكر فيه المختص منصوبًا."
+   },
+   {
+    "q": "«الصلاةَ الصلاةَ» — أسلوب:",
+    "o": [
+     "تحذير",
+     "تعجب",
+     "إغراء",
+     "اختصاص"
+    ],
+    "a": 2,
+    "r": "الإغراء حث المخاطب على أمر محمود بذكره منصوبًا."
+   },
+   {
+    "q": "«إياك والكذبَ» — أسلوب:",
+    "o": [
+     "إغراء",
+     "نداء",
+     "اختصاص",
+     "تحذير"
+    ],
+    "a": 3,
+    "r": "التحذير تنبيه المخاطب إلى أمر مكروه ليجتنبه."
+   },
+   {
+    "q": "«محمدًا أكرمتُه» — «محمدًا»:",
+    "o": [
+     "مفعول به للفعل المذكور",
+     "مبتدأ مرفوع بالضمة",
+     "منصوب بفعل محذوف",
+     "حال منصوبة"
+    ],
+    "a": 2,
+    "r": "هذا أسلوب الاشتغال، وينصب الاسم بفعل محذوف."
+   },
+   {
+    "q": "همزة «أكل»:",
+    "o": [
+     "وصل",
+     "متطرفة",
+     "ممدودة",
+     "قطع"
+    ],
+    "a": 3,
+    "r": "همزة القطع تثبت في النطق دائمًا."
+   },
+   {
+    "q": "همزة «استمع»:",
+    "o": [
+     "متطرفة",
+     "على نبرة",
+     "وصل",
+     "قطع"
+    ],
+    "a": 2,
+    "r": "همزة الوصل تسقط عند وصل الكلام."
+   },
+   {
+    "q": "همزة «ابن»:",
+    "o": [
+     "وصل",
+     "على السطر",
+     "قطع",
+     "متطرفة"
+    ],
+    "a": 0,
+    "r": "«ابن» من الأسماء التي همزتها همزة وصل."
+   },
+   {
+    "q": "همزة «أحمد»:",
+    "o": [
+     "على نبرة",
+     "متطرفة",
+     "قطع",
+     "وصل"
+    ],
+    "a": 2,
+    "r": "همزة القطع تكتب وتنطق دائمًا."
+   },
+   {
+    "q": "أعرف المعارف:",
+    "o": [
+     "اسم الإشارة",
+     "الضمير",
+     "العلم",
+     "الاسم الموصول"
+    ],
+    "a": 1,
+    "r": "الضمير أعرف المعارف لأنه لا يحتاج قرينة."
+   },
+   {
+    "q": "«كتاب الطالب» تعريفه بـ:",
+    "o": [
+     "الإشارة",
+     "الإضافة",
+     "أل",
+     "العلمية"
+    ],
+    "a": 1,
+    "r": "الإضافة من طرق التعريف."
+   },
+   {
+    "q": "«هذه» اسم إشارة لـ:",
+    "o": [
+     "المثنى",
+     "الجمع",
+     "المفرد المذكر",
+     "المفرد المؤنث"
+    ],
+    "a": 3,
+    "r": "هذه للمفردة المؤنثة القريبة."
+   },
+   {
+    "q": "«أولاء» اسم إشارة لـ:",
+    "o": [
+     "المفرد",
+     "الجمع",
+     "المثنى",
+     "المؤنث المفرد"
+    ],
+    "a": 1,
+    "r": "أولاء لجماعة الأشخاص القريبين."
+   },
+   {
+    "q": "الجملة الواقعة نعتًا:",
+    "o": [
+     "في محل نصب دائمًا",
+     "لا محل لها من الإعراب",
+     "لها محل من الإعراب",
+     "في محل جزم"
+    ],
+    "a": 2,
+    "r": "النعت الجملة يتبع المنعوت في محله الإعرابي."
+   },
+   {
+    "q": "الجملة الواقعة مفعولًا به بعد «قال»:",
+    "o": [
+     "لا محل لها من الإعراب",
+     "في محل رفع",
+     "في محل جر",
+     "في محل نصب"
+    ],
+    "a": 3,
+    "r": "جملة القول في محل نصب مفعول به."
+   },
+   {
+    "q": "الجمل التي لا محل لها من الإعراب تشمل:",
+    "o": [
+     "الابتدائية والاستئنافية والصلة",
+     "الواقعة نعتًا أو خبرًا للنكرة",
+     "الواقعة مفعولًا به بعد القول",
+     "الخبرية والنعتية والحالية"
+    ],
+    "a": 0,
+    "r": "منها أيضًا جواب الشرط غير الجازم وجواب القسم."
+   },
+   {
+    "q": "«ما» في «ما أجملَ السماء»:",
+    "o": [
+     "تعجبية",
+     "استفهامية",
+     "نافية",
+     "موصولة"
+    ],
+    "a": 0,
+    "r": "«ما» في أسلوب التعجب نكرة بمعنى شيء عظيم."
+   }
+  ]
+ },
+ "s3": {
+  "label": "تالتة ثانوي",
+  "questions": [
+   {
+    "q": "مصدر الفعل الثلاثي:",
+    "o": [
+     "لا مصدر له",
+     "سماعي",
+     "اسم مفعول",
+     "قياسي دائمًا"
+    ],
+    "a": 1,
+    "r": "مصادر الثلاثي تُعرف بالسماع، ولها أوزان كثيرة."
+   },
+   {
+    "q": "مصدر الفعل «ذهب»:",
+    "o": [
+     "مذهب",
+     "ذاهب",
+     "تذهاب",
+     "ذهاب"
+    ],
+    "a": 3,
+    "r": "«ذهاب» مصدر سماعي للفعل الثلاثي ذهب."
+   },
+   {
+    "q": "مصدر الفعل غير الثلاثي:",
+    "o": [
+     "قياسي",
+     "اسم فاعل",
+     "سماعي",
+     "لا قاعدة له"
+    ],
+    "a": 0,
+    "r": "مصادر غير الثلاثي تُقاس على أوزان معلومة."
+   },
+   {
+    "q": "مصدر الفعل «أكرم»:",
+    "o": [
+     "إكرام",
+     "كرم",
+     "مكرم",
+     "كرامة"
+    ],
+    "a": 0,
+    "r": "مصدر أفعل إفعال قياسًا."
+   },
+   {
+    "q": "المصدر الميمي من «ضرب»:",
+    "o": [
+     "ضارب",
+     "ضرب",
+     "مضروب",
+     "مضرب"
+    ],
+    "a": 3,
+    "r": "المصدر الميمي من الثلاثي على وزن مفعل."
+   },
+   {
+    "q": "اسم الفاعل من «قال»:",
+    "o": [
+     "قائل",
+     "مقول",
+     "مقال",
+     "قوول"
+    ],
+    "a": 0,
+    "r": "اسم الفاعل من الأجوف على وزن فاعل مع إعلال العين."
+   },
+   {
+    "q": "اسم المفعول من «قال»:",
+    "o": [
+     "قول",
+     "مقال",
+     "مقول",
+     "قائل"
+    ],
+    "a": 2,
+    "r": "اسم المفعول من الأجوف على وزن مفعول مع إعلال العين."
+   },
+   {
+    "q": "صيغة المبالغة من «كتب»:",
+    "o": [
+     "مكتوب",
+     "كتابة",
+     "كتّاب",
+     "كاتب"
+    ],
+    "a": 2,
+    "r": "«فعّال» من صيغ المبالغة المشهورة."
+   },
+   {
+    "q": "تصغير كلمة «قلم»:",
+    "o": [
+     "قليم",
+     "قالم",
+     "قلم",
+     "أقلام"
+    ],
+    "a": 0,
+    "r": "التصغير يجمع بين ضم أوله وفتح ثانيه وزيادة ياء ساكنة."
+   },
+   {
+    "q": "النسب إلى «دمشق»:",
+    "o": [
+     "دمشقاني",
+     "دمشقي",
+     "دمشقاوي",
+     "دماشق"
+    ],
+    "a": 1,
+    "r": "النسب بزيادة ياء مشددة مع كسر ما قبلها."
+   },
+   {
+    "q": "النسب إلى «القاهرة»:",
+    "o": [
+     "قواهري",
+     "قاهري",
+     "قاهراني",
+     "قاهراوي"
+    ],
+    "a": 1,
+    "r": "يُحذف تاء التأنيث قبل ياء النسب."
+   },
+   {
+    "q": "أصل الفعل «قال» هو «قول»، وهذا من:",
+    "o": [
+     "الحذف والتقدير",
+     "الإبدال الحرفي",
+     "الإعلال بالقلب",
+     "الإدغام الكامل"
+    ],
+    "a": 2,
+    "r": "الإعلال تغيير حرف العلة، وهنا قُلبت الواو ألفًا."
+   },
+   {
+    "q": "«اصطبر» أصلها «اصتبر»، وهذا من:",
+    "o": [
+     "الإبدال",
+     "الإعلال",
+     "الإدغام",
+     "النقل"
+    ],
+    "a": 0,
+    "r": "الإبدال جعل حرف مكان حرف آخر."
+   },
+   {
+    "q": "الهمزة في «سماء» كُتبت على السطر لأن:",
+    "o": [
+     "قبلها واو",
+     "قبلها ألف ساكنة",
+     "قبلها ياء",
+     "هي أول الكلمة"
+    ],
+    "a": 1,
+    "r": "الهمزة المتطرفة بعد ساكن تُكتب على السطر."
+   },
+   {
+    "q": "الهمزة في «شاطئ» كُتبت على نبرة لأن:",
+    "o": [
+     "قبلها ألف",
+     "قبلها ياء ساكنة",
+     "هي أول الكلمة",
+     "قبلها واو"
+    ],
+    "a": 1,
+    "r": "الهمزة المتطرفة بعد ياء ساكنة تُكتب على نبرة."
+   },
+   {
+    "q": "أدوات الشرط الجازمة:",
+    "o": [
+     "إن ومن وما ومهما",
+     "هل وقد للتحقيق",
+     "ليت ولعل للتمني",
+     "لكن وبل للعطف"
+    ],
+    "a": 0,
+    "r": "هذه الأدوات تجزم فعل الشرط وجوابه."
+   },
+   {
+    "q": "«مهما» أداة:",
+    "o": [
+     "تعجب",
+     "نفي",
+     "شرط جازمة",
+     "استفهام"
+    ],
+    "a": 2,
+    "r": "«مهما» من أدوات الشرط الجازمة."
+   },
+   {
+    "q": "«نعم» و«بئس» فعلا:",
+    "o": [
+     "التعجب",
+     "المدح والذم",
+     "الاستفهام",
+     "النفي"
+    ],
+    "a": 1,
+    "r": "نعم للمدح، وبئس للذم."
+   },
+   {
+    "q": "للتعجب القياسي صيغتان هما:",
+    "o": [
+     "إنّ ولكنّ الناسختان",
+     "نعم وبئس وحدهما",
+     "ما أفعلَه وأفعِلْ به",
+     "يا ووا للنداء"
+    ],
+    "a": 2,
+    "r": "الصيغتان مقيسيتان، وما عداهما سماعي."
+   },
+   {
+    "q": "«نحن معشرَ العرب» — «معشر»:",
+    "o": [
+     "حال منصوبة",
+     "نعت مجرور",
+     "مختص منصوب",
+     "مفعول به"
+    ],
+    "a": 2,
+    "r": "المختص يذكر منصوبًا بعد ضمير المتكلم."
+   },
+   {
+    "q": "«إياك والكذب» أسلوب:",
+    "o": [
+     "تعجب",
+     "إغراء",
+     "اختصاص",
+     "تحذير"
+    ],
+    "a": 3,
+    "r": "التحذير تنبيه إلى مكروه مع ذكره منصوبًا."
+   },
+   {
+    "q": "«الصبرَ الصبرَ» أسلوب:",
+    "o": [
+     "إغراء",
+     "تحذير",
+     "مدح",
+     "اختصاص"
+    ],
+    "a": 0,
+    "r": "الإغراء حث على أمر محمود بذكره منصوبًا."
+   },
+   {
+    "q": "الاستثناء التام المنفي:",
+    "o": [
+     "يجب نصب المستثنى",
+     "لا مستثنى فيه",
+     "يجب رفع المستثنى",
+     "يجوز النصب أو الإتباع"
+    ],
+    "a": 3,
+    "r": "في التام المنفي يجوز النصب على الاستثناء أو الإتباع على البدلية."
+   },
+   {
+    "q": "الاستثناء الناقص المنفي يعرب فيه المستثنى:",
+    "o": [
+     "مجرورًا وجوبًا",
+     "حسب موقعه في الجملة",
+     "مرفوعًا وجوبًا",
+     "منصوبًا وجوبًا"
+    ],
+    "a": 1,
+    "r": "«إلا» في هذه الحالة ملغاة، ويعرب ما بعدها بحسب موقعه."
+   },
+   {
+    "q": "«غير» و«سوى» يأخذان إعراب:",
+    "o": [
+     "التمييز",
+     "الحال",
+     "المفعول به",
+     "المستثنى بإلا"
+    ],
+    "a": 3,
+    "r": "يُعربان إعراب المستثنى، وهما مضافان وما بعدهما مضاف إليه."
+   },
+   {
+    "q": "التمييز نوعان:",
+    "o": [
+     "مرفوع ومنصوب",
+     "مفرد وجملة",
+     "اسمي وفعلي",
+     "ملفوظ وملحوظ"
+    ],
+    "a": 3,
+    "r": "الملفوظ ما يذكر بعده، والملحوظ ما يُفهم من الجملة."
+   },
+   {
+    "q": "«طاب المكانُ هواءً» — «هواء»:",
+    "o": [
+     "تمييز ملحوظ",
+     "حال منصوبة",
+     "نعت منصوب",
+     "مفعول به"
+    ],
+    "a": 0,
+    "r": "الإبهام هنا في الفعل «طاب»، فالنوع ملحوظ."
+   },
+   {
+    "q": "المفعول المطلق يبين:",
+    "o": [
+     "زمان الحدث ومكانه",
+     "هيئة الفاعل عند الحدث",
+     "التوكيد أو النوع أو العدد",
+     "سبب حدوث الفعل في الجملة"
+    ],
+    "a": 2,
+    "r": "المفعول المطلق مصدر منصوب من لفظ الفعل."
+   },
+   {
+    "q": "«ضربتُه ضربتين» — «ضربتين»:",
+    "o": [
+     "حال منصوبة مبينة للهيئة",
+     "مفعول به منصوب بالفتحة",
+     "تمييز منصوب للعدد",
+     "مفعول مطلق مبين للعدد"
+    ],
+    "a": 3,
+    "r": "المفعول المطلق يبين عدد مرات وقوع الفعل."
+   },
+   {
+    "q": "المفعول لأجله:",
+    "o": [
+     "ظرف يبين المكان والزمان",
+     "مصدر منصوب يبين سبب الحدث",
+     "اسم يبين هيئة الفاعل",
+     "اسم يبين عدد مرات الفعل"
+    ],
+    "a": 1,
+    "r": "المفعول لأجله يوضح سبب حدوث الفعل."
+   }
+  ]
+ }
+};
+
+</script>
+<script>
+/* ===== إعدادات ===== */
+var CONFIG = {
+  // رابط الـ Apps Script Web App (يتحط بعد النشر)
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbxR0a-DcUCNT9kw4Mc9ZhWFrR8tEgov_Sa40pB4L-C1YIYMSujtwt3RxC7wvEc8hInOHg/exec",
+  ROUND: 10,
+  POINT_PER_Q: 10,
+  TOP_N: 10
+};
+
+var GRADES = [
+  { code: 'p5', label: 'خامسة ابتدائي', stage: 'المرحلة الابتدائية', short: 'خامسة', num: '5' },
+  { code: 'p6', label: 'ساتة ابتدائي', stage: 'المرحلة الابتدائية', short: 'ساتة', num: '6' },
+  { code: 'p7', label: 'أولى إعدادي', stage: 'المرحلة الإعدادية', short: 'أولى إعدادي', num: '1' },
+  { code: 'p8', label: 'تانية إعدادي', stage: 'المرحلة الإعدادية', short: 'تانية إعدادي', num: '2' },
+  { code: 'p9', label: 'تالتة إعدادي', stage: 'المرحلة الإعدادية', short: 'تالتة إعدادي', num: '3' },
+  { code: 's1', label: 'أولى ثانوي', stage: 'المرحلة الثانوية', short: 'أولى ثانوي', num: '1' },
+  { code: 's2', label: 'تانية ثانوي', stage: 'المرحلة الثانوية', short: 'تانية ثانوي', num: '2' },
+  { code: 's3', label: 'تالتة ثانوي', stage: 'المرحلة الثانوية', short: 'تالتة ثانوي', num: '3' }
+];
+
+var STATE = {
+  grade: null,
+  questions: [],
+  idx: 0,
+  correct: 0,
+  answered: false,
+  startedAt: 0,
+  finished: false,
+  rank: null,
+  board: null,
+  profile: load('profile', null),
+  pid: load('pid', null)
+};
+
+/* ===== أدوات ===== */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function load(k, d) { try { var v = localStorage.getItem('nahw_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem('nahw_' + k, JSON.stringify(v)); } catch (e) {} }
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+function show(id) {
+  $$('.screen').forEach(function (s) { s.classList.remove('is-active'); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add('is-active');
+  window.scrollTo(0, 0);
+}
+
+function hashStr(s) {
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffleWith(arr, rnd) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+
+/* ===== الأسبوع ===== */
+function weekInfo(d) {
+  d = d || new Date();
+  // الأسبوع يبدأ السبت في مصر
+  var day = d.getDay(); // 0=الأحد ... 6=السبت
+  var back = (day + 1) % 7;
+  var start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
+  var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  var y = start.getFullYear();
+  var jan1 = new Date(y, 0, 1);
+  var num = Math.floor(((start - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return {
+    key: y + '-W' + pad(num),
+    num: num,
+    start: start,
+    end: end,
+    label: 'الأسبوع ' + num,
+    range: fmtDate(start) + ' — ' + fmtDate(end)
+  };
+}
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+function fmtDate(d) { return d.getDate() + ' ' + AR_MONTHS[d.getMonth()]; }
+
+/* ===== بناء أسئلة الجولة ===== */
+function buildRound(gradeCode, weekKey) {
+  var bank = (window.BANKS && window.BANKS[gradeCode]) ? window.BANKS[gradeCode].questions : [];
+  if (!bank.length) return [];
+  var rnd = mulberry32(hashStr(gradeCode + '|' + weekKey));
+  var order = shuffleWith(bank.map(function (_, i) { return i; }), rnd);
+  var picked = order.slice(0, Math.min(CONFIG.ROUND, order.length));
+  return picked.map(function (qi) {
+    var q = bank[qi];
+    var optOrder = shuffleWith([0, 1, 2, 3], mulberry32(hashStr(gradeCode + '|' + weekKey + '|' + qi)));
+    var opts = optOrder.map(function (o) { return q.o[o]; });
+    return { q: q.q, o: opts, a: optOrder.indexOf(q.a), r: q.r };
+  });
+}
+
+/* ===== الشبكة ===== */
+function endpointReady() { return !!(CONFIG.ENDPOINT && CONFIG.ENDPOINT.indexOf('http') === 0); }
+
+function submitResult(payload) {
+  if (!endpointReady()) return Promise.resolve({ ok: false, offline: true });
+  return fetch(CONFIG.ENDPOINT, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function () { return { ok: true }; }).catch(function () { return { ok: false }; });
+}
+
+function jsonp(params) {
+  return new Promise(function (resolve, reject) {
+    if (!endpointReady()) { reject(new Error('offline')); return; }
+    var cb = 'cb_' + Math.random().toString(36).slice(2);
+    var qs = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    var s = document.createElement('script');
+    var done = false;
+    function cleanup() { try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function (data) { done = true; cleanup(); resolve(data); };
+    s.onerror = function () { if (!done) { cleanup(); reject(new Error('net')); } };
+    s.src = CONFIG.ENDPOINT + '?' + qs + '&callback=' + cb + '&_=' + Date.now();
+    document.body.appendChild(s);
+    setTimeout(function () { if (!done) { cleanup(); reject(new Error('timeout')); } }, 9000);
+  });
+}
+
+/* ===== الشاشات ===== */
+function renderGrades() {
+  var box = $('#grade-list');
+  box.innerHTML = '';
+  var lastStage = '';
+  GRADES.forEach(function (g) {
+    if (g.stage !== lastStage) {
+      var lab = document.createElement('div');
+      lab.className = 'stage-label';
+      lab.textContent = g.stage;
+      box.appendChild(lab);
+      lastStage = g.stage;
+    }
+    var b = document.createElement('button');
+    b.className = 'card';
+    b.innerHTML = '<span class="badge">' + (g.num || g.short.charAt(0)) + '</span><span>' + g.label +
+      '<span class="meta">' + (window.BANKS[g.code] ? window.BANKS[g.code].questions.length : 0) + ' سؤال في بنك المرحلة</span></span>';
+    b.addEventListener('click', function () { pickGrade(g.code); });
+    box.appendChild(b);
+  });
+}
+
+function pickGrade(code) {
+  STATE.grade = code;
+  var g = GRADES.filter(function (x) { return x.code === code; })[0];
+  $('#reg-title').textContent = g.label;
+  if (STATE.profile && STATE.profile.name) {
+    $('#f-name').value = STATE.profile.name;
+    $('#f-phone').value = STATE.profile.phone || '';
+    $('#f-class').value = STATE.profile.cls || '';
+  }
+  show('s-register');
+}
+
+function startRound() {
+  var w = weekInfo();
+  STATE.questions = buildRound(STATE.grade, w.key);
+  STATE.idx = 0; STATE.correct = 0; STATE.answered = false;
+  STATE.startedAt = Date.now(); STATE.finished = false; STATE.rank = null;
+  renderQuestion();
+  show('s-play');
+}
+
+function renderQuestion() {
+  var q = STATE.questions[STATE.idx];
+  STATE.answered = false;
+  $('#q-count').textContent = 'سؤال ' + (STATE.idx + 1) + ' من ' + STATE.questions.length;
+  $('#q-score').textContent = (STATE.correct * CONFIG.POINT_PER_Q) + ' نقطة';
+  $('#q-bar').style.width = ((STATE.idx) / STATE.questions.length * 100) + '%';
+  $('#q-text').textContent = q.q;
+  $('#q-feedback').classList.remove('show');
+  var box = $('#q-options');
+  box.innerHTML = '';
+  var letters = ['أ', 'ب', 'ج', 'د'];
+  q.o.forEach(function (text, i) {
+    var b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + text + '</span>';
+    b.addEventListener('click', function () { answer(i); });
+    box.appendChild(b);
+  });
+}
+
+function answer(i) {
+  if (STATE.answered) return;
+  STATE.answered = true;
+  var q = STATE.questions[STATE.idx];
+  var opts = $$('.opt');
+  opts.forEach(function (el, k) {
+    el.disabled = true;
+    if (k === q.a) el.classList.add('right');
+    if (k === i && i !== q.a) el.classList.add('wrong');
+  });
+  var good = i === q.a;
+  if (good) STATE.correct++;
+  $('#q-score').textContent = (STATE.correct * CONFIG.POINT_PER_Q) + ' نقطة';
+  var t = $('#fb-title');
+  t.textContent = good ? 'إجابة صحيحة' : 'الإجابة الصح: ' + q.o[q.a];
+  t.className = 'fb-title' + (good ? '' : ' bad');
+  $('#fb-rule').textContent = q.r;
+  $('#next-q').textContent = (STATE.idx === STATE.questions.length - 1) ? 'شوف نتيجتك' : 'السؤال التالي';
+  $('#q-feedback').classList.add('show');
+  speak(good ? 'إجابة صحيحة' : 'الإجابة الصح ' + q.o[q.a]);
+}
+
+function nextQuestion() {
+  if (STATE.idx < STATE.questions.length - 1) { STATE.idx++; renderQuestion(); }
+  else finishRound();
+}
+
+function finishRound() {
+  STATE.finished = true;
+  var score = STATE.correct * CONFIG.POINT_PER_Q;
+  var total = STATE.questions.length * CONFIG.POINT_PER_Q;
+  var dur = Math.round((Date.now() - STATE.startedAt) / 1000);
+  var w = weekInfo();
+  var g = gradeMeta();
+  $('#res-score').textContent = score + ' من ' + total;
+  $('#res-line').textContent = STATE.correct + ' إجابة صح من ' + STATE.questions.length + ' — ' + g.label;
+  $('#res-rank').textContent = 'جاري تسجيل نتيجتك في ترتيب ' + w.label + '…';
+  $('#go-cert').hidden = true;
+  $('#res-note').textContent = 'الوقت: ' + dur + ' ثانية';
+  show('s-result');
+
+  var payload = {
+    action: 'submit',
+    pid: STATE.pid,
+    grade: STATE.grade,
+    gradeLabel: g.label,
+    name: STATE.profile.name,
+    phone: STATE.profile.phone,
+    cls: STATE.profile.cls || '',
+    week: w.key,
+    weekLabel: w.label,
+    score: score,
+    total: total,
+    correct: STATE.correct,
+    count: STATE.questions.length,
+    duration: dur,
+    ts: new Date().toISOString()
+  };
+  submitResult(payload).then(function (r) {
+    if (r.offline) {
+      $('#res-rank').textContent = 'الترتيب الأسبوعي هيتفتح قريب — نتيجتك محفوظة على جهازك.';
+      return;
+    }
+    setTimeout(refreshMyRank, 1400);
+  });
+}
+
+function refreshMyRank() {
+  var w = weekInfo();
+  jsonp({ action: 'board', grade: STATE.grade, week: w.key }).then(function (data) {
+    STATE.board = data;
+    var rows = (data && data.rows) || [];
+    var mine = rows.filter(function (r) { return r.pid === STATE.pid; })[0];
+    if (mine) {
+      STATE.rank = mine.rank;
+      $('#res-rank').textContent = 'ترتيبك في ' + w.label + ': ' + arabicRank(mine.rank) + ' من ' + (data.total || rows.length);
+      if (mine.rank <= 3) $('#go-cert').hidden = false;
+    } else {
+      $('#res-rank').textContent = 'النتيجة اتسجلت — الترتيب بيتحدث كل شوية.';
+    }
+  }).catch(function () {
+    $('#res-rank').textContent = 'الترتيب مش متاح دلوقتي — نتيجتك محفوظة على جهازك.';
+  });
+}
+
+function arabicRank(n) {
+  if (n === 1) return 'الأول';
+  if (n === 2) return 'التاني';
+  if (n === 3) return 'التالت';
+  return 'المركز ' + n;
+}
+function certRank(n) {
+  if (n === 1) return 'الأول';
+  if (n === 2) return 'الثاني';
+  if (n === 3) return 'الثالث';
+  return String(n);
+}
+
+function gradeMeta() { return GRADES.filter(function (g) { return g.code === STATE.grade; })[0]; }
+
+/* ===== الترتيب ===== */
+function openBoard() {
+  if (!STATE.grade) { show('s-grade'); return; }
+  var w = weekInfo();
+  var g = gradeMeta();
+  $('#board-title').textContent = g.label;
+  $('#board-sub').textContent = w.label + ' (' + w.range + ') — الترتيب بيتقفل آخر الأسبوع';
+  var body = $('#board-body');
+  body.innerHTML = '<p class="empty">جاري تحميل الترتيب…</p>';
+  show('s-board');
+  jsonp({ action: 'board', grade: STATE.grade, week: w.key }).then(function (data) {
+    renderBoard(data);
+  }).catch(function () {
+    body.innerHTML = '<p class="empty">الترتيب الأسبوعي هيتفتح قريب إن شاء الله.<br>العب دلوقتي ونتيجتك هتدخل الترتيب أول ما يفتح.</p>';
+  });
+}
+
+function renderBoard(data) {
+  var body = $('#board-body');
+  var rows = (data && data.rows) || [];
+  if (!rows.length) {
+    body.innerHTML = '<p class="empty">مفيش نتايج في الأسبوع ده لسه — كن أول واحد!</p>';
+    return;
+  }
+  var html = '<div class="rows">';
+  rows.slice(0, CONFIG.TOP_N).forEach(function (r) {
+    var me = (r.pid === STATE.pid) ? ' me' : '';
+    html += '<div class="row' + me + '"><span class="rank">' + r.rank + '</span>' +
+      '<span class="who">' + escapeHtml(r.name) + '</span>' +
+      '<span class="sc">' + r.score + '</span></div>';
+  });
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/* ===== النطق ===== */
+var VOICE = null;
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return;
+  var vs = speechSynthesis.getVoices() || [];
+  VOICE = vs.filter(function (v) { return /ar[-_]EG/i.test(v.lang); })[0] ||
+    vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
+}
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text) {
+  if (!('speechSynthesis' in window) || !text) return;
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-EG';
+    if (VOICE) u.voice = VOICE;
+    u.rate = 0.95;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ===== الشهادة ===== */
+function drawCertificate() {
+  var c = $('#cert-canvas');
+  var x = c.getContext('2d');
+  var W = c.width, H = c.height;
+  var g = gradeMeta();
+  var w = weekInfo();
+  var name = STATE.profile ? STATE.profile.name : '';
+  var rank = STATE.rank || 1;
+
+  var bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0e2447'); bg.addColorStop(1, '#08152a');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+
+  x.strokeStyle = '#d4af37'; x.lineWidth = 10; x.strokeRect(40, 40, W - 80, H - 80);
+  x.strokeStyle = 'rgba(243,217,139,.45)'; x.lineWidth = 2; x.strokeRect(62, 62, W - 124, H - 124);
+
+  // star
+  x.save(); x.translate(W / 2, 220); x.fillStyle = '#f3d98b';
+  x.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var r = (i % 2 === 0) ? 66 : 26;
+    var a = -Math.PI / 2 + i * Math.PI / 5;
+    var px = Math.cos(a) * r, py = Math.sin(a) * r;
+    if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+  }
+  x.closePath(); x.fill(); x.restore();
+
+  x.textAlign = 'center'; x.direction = 'rtl';
+  x.fillStyle = '#f3d98b';
+  x.font = '700 74px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('شهادة تقدير', W / 2, 360);
+
+  x.fillStyle = '#cfdaea';
+  x.font = '400 34px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('تُمنح هذه الشهادة إلى', W / 2, 440);
+
+  x.fillStyle = '#ffffff';
+  x.font = '800 86px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText(name, W / 2, 570);
+
+  x.strokeStyle = 'rgba(212,175,55,.7)'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(W / 2 - 340, 620); x.lineTo(W / 2 + 340, 620); x.stroke();
+
+  x.fillStyle = '#f7f1e3';
+  x.font = '600 40px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('لحصوله على المركز ' + certRank(rank) + ' في مسابقة تأسيس النحو', W / 2, 720);
+  x.fillText(g.label + ' — ' + w.label, W / 2, 790);
+
+  x.fillStyle = '#b9c6da';
+  x.font = '400 32px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('(' + w.range + ')', W / 2, 850);
+  x.fillText('بنتيجة ' + (STATE.correct * CONFIG.POINT_PER_Q) + ' من ' + (STATE.questions.length * CONFIG.POINT_PER_Q) + ' نقطة', W / 2, 915);
+
+  x.strokeStyle = 'rgba(212,175,55,.35)'; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(W / 2 - 220, 1010); x.lineTo(W / 2 + 220, 1010); x.stroke();
+
+  x.fillStyle = '#f3d98b';
+  x.font = '700 42px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('الأستاذ مصطفى علي علي', W / 2, 1150);
+  x.fillStyle = '#b9c6da';
+  x.font = '400 30px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('معلم اللغة العربية — 01141020060', W / 2, 1205);
+  x.fillText(fmtDate(new Date()), W / 2, 1265);
+
+  x.fillStyle = 'rgba(255,255,255,.04)';
+  x.font = '800 110px "Noto Kufi Arabic","Cairo",Tahoma,sans-serif';
+  x.fillText('مصطفى علي', W / 2, 1520);
+}
+
+function downloadCert() {
+  var c = $('#cert-canvas');
+  var name = (STATE.profile && STATE.profile.name) ? STATE.profile.name.replace(/\s+/g, '-') : 'certificate';
+  try {
+    var a = document.createElement('a');
+    a.download = 'شهادة-' + name + '.png';
+    a.href = c.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {
+    // fallback: افتح الصورة في تاب جديد
+    var w = window.open('');
+    if (w) w.document.write('<img src="' + c.toDataURL('image/png') + '" style="width:100%">');
+  }
+}
+
+/* ===== ربط الأزرار ===== */
+function bind() {
+  $('#go-grade').addEventListener('click', function () { renderGrades(); show('s-grade'); });
+  $('#go-board').addEventListener('click', function () { if (STATE.grade) openBoard(); else { renderGrades(); show('s-grade'); } });
+  $$('[data-home]').forEach(function (b) { b.addEventListener('click', function () { show('s-start'); }); });
+  $('#reg-back').addEventListener('click', function () { show('s-grade'); });
+  $('#reg-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#f-name').value.trim();
+    var phone = $('#f-phone').value.replace(/\s|-/g, '');
+    var cls = $('#f-class').value.trim();
+    var err = $('#reg-err');
+    if (name.length < 3) { err.textContent = 'اكتب اسمك بالكامل (٣ حروف على الأقل).'; return; }
+    if (!/^01[0-9]{9}$/.test(phone)) { err.textContent = 'رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.'; return; }
+    err.textContent = '';
+    STATE.profile = { name: name, phone: phone, cls: cls };
+    save('profile', STATE.profile);
+    startRound();
+  });
+  $('#quit-round').addEventListener('click', function () {
+    if (confirm('تحب تنهي الجولة دلوقتي؟ النتيجة مش هتتحسب.')) show('s-start');
+  });
+  $('#next-q').addEventListener('click', nextQuestion);
+  $('#go-cert').addEventListener('click', function () { drawCertificate(); show('s-cert'); });
+  $('#cert-download').addEventListener('click', downloadCert);
+  $('#go-board-2').addEventListener('click', openBoard);
+  $('#go-home').addEventListener('click', function () { show('s-start'); });
+  $('#board-play').addEventListener('click', function () { startRound(); });
+  $('#q-speak').addEventListener('click', function () {
+    var q = STATE.questions[STATE.idx];
+    if (q) speak(q.q + '. ' + q.o.join('. '));
+  });
+}
+
+/* ===== بدء ===== */
+(function init() {
+  if (!STATE.pid) { STATE.pid = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); save('pid', STATE.pid); }
+  var w = weekInfo();
+  $('#week-hint').textContent = w.label + ' — ' + w.range;
+  bind();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
